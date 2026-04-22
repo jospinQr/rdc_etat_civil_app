@@ -49,7 +49,7 @@ fun AuthTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeHolder: String = "",
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    containerColor: Color = Color.LightGray.copy(.5f),
     contentColor: Color = MaterialTheme.colorScheme.onBackground,
     label: String = "",
     enabled: Boolean = true,
@@ -59,7 +59,8 @@ fun AuthTextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    imeAction: ImeAction = ImeAction.Next
+    imeAction: ImeAction = ImeAction.Next,
+    onDone: () -> Unit = {}
 ) {
 
 
@@ -124,7 +125,8 @@ fun AuthTextField(
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             visualTransformation = visualTransformation,
-            keyboardOptions = KeyboardOptions(imeAction = imeAction)
+            keyboardOptions = KeyboardOptions(imeAction = imeAction),
+            keyboardActions = KeyboardActions(onDone = {onDone()})
 
 
         )
@@ -199,8 +201,7 @@ fun FormTextField(
                             if (it.all { it.isDigit() }) {
 
                                 onValueChange(it)
-                            }
-                            else{
+                            } else {
                                 isError
                             }
                         } else {

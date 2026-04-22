@@ -4,11 +4,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Utilisateur(
-    val id: Long,
-    val username: String,
-    val password: String,
+    val id: Long = 0,
+    val username: String = "",
+    val password: String = "",
     val role: Role = Role.ADMIN,
     val province: Province? = null,
+    val entite: Entite? = null,
     val commune: Commune? = null
 
 )

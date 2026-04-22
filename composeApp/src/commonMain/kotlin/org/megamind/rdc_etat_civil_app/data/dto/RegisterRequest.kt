@@ -11,7 +11,7 @@ data class RegisterRequest(
     val username: String,
     val password: String,
     val role: Role,
-    val province: Province? = null,
-    val entite: Entite? = null,
-    val commune: Commune? = null
+    val provinceId: Long? = null,
+    val entiteId: Long? = null,
+    val communeId: Long? = null
 )

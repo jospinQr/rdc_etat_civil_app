@@ -1,40 +1,56 @@
 package org.megamind.rdc_etat_civil_app.data.repositoryImp
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flow
 import org.megamind.rdc_etat_civil_app.data.service.AuthService
-import org.megamind.rdc_etat_civil_app.data.service.dto.AuthResponse
 import org.megamind.rdc_etat_civil_app.data.service.dto.LoginRequest
 import org.megamind.rdc_etat_civil_app.data.service.dto.RegisterRequest
-import org.megamind.rdc_etat_civil_app.data.service.dto.UserInfoResponse
+import org.megamind.rdc_etat_civil_app.domain.model.Role
+import org.megamind.rdc_etat_civil_app.domain.model.Token
 import org.megamind.rdc_etat_civil_app.domain.repository.AuthRepository
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
 class AuthRepositoryImp(private val authService: AuthService) : AuthRepository {
-    override suspend fun login(loginRequest: LoginRequest): Flow<Result<AuthResponse>> = flow {
+    override suspend fun login(
+        userName: String,
+        passWord: String
+    ): Result<Token> {
+        return when (val result = authService.login(LoginRequest(userName, passWord))) {
 
-        emit(Result.Loading)
-        val result = authService.login(loginRequest)
-        emit(result)
+            is Result.Success -> {
+                Result.Success(Token(result.data.token))
+            }
 
-    }.catch {
-        emit(Result.Error(it))
-
+            is Result.Error -> {
+                Result.Error(result.e ?: Exception("Erreur inconnue"))
+            }
+        }
     }
 
-    override suspend fun register(signupRequest: RegisterRequest): Flow<Result<AuthResponse>> =
-        flow {
+    override suspend fun register(
+        username: String,
+        password: String,
+        role: Role,
+        provinceId: Long?,
+        entiteId: Long?,
+        communeId: Long?
+    ): Result<Token> {
 
-            emit(Result.Loading)
-            val result = authService.register(signupRequest)
-            emit(result)
 
+        return when (val result =
+            authService.register(RegisterRequest(username, password, role, provinceId, entiteId))) {
+            is Result.Success -> {
+                Result.Success(Token(result.data.token))
+            }
 
-        }.catch {
-            emit(Result.Error(it))
+            is Result.Error -> {
+                Result.Error(result.e ?: Exception("Erreur inconnue"))
+            }
+
         }
 
 
+    }
+
 
 }
+
+

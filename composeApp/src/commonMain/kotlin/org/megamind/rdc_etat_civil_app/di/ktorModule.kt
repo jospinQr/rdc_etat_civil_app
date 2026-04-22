@@ -36,7 +36,7 @@ val ktorModule = module {
 
             defaultRequest {
                 //  url("http://192.168.1.3:8080/api/v1/")
-                url("http://localhost:8082/api/v1/")
+                url("http://localhost:8070/api/v1/")
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
 
                 TokenManager.token?.let { token ->

@@ -2,21 +2,15 @@ package org.megamind.rdc_etat_civil_app.ui.screen.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import org.megamind.rdc_etat_civil_app.data.service.dto.LoginRequest
-import org.megamind.rdc_etat_civil_app.data.service.dto.UserInfoResponse
 import org.megamind.rdc_etat_civil_app.di.TokenManager
-import org.megamind.rdc_etat_civil_app.domain.model.Role
-import org.megamind.rdc_etat_civil_app.domain.repository.AuthRepository
+import org.megamind.rdc_etat_civil_app.domain.use_case.LoginField
+import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.LoginValidationException
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
-class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
+class AuthViewModel(private val loginUseCase: LoginUseCase) : ViewModel() {
 
     private val _authUiState = MutableStateFlow(AuthUiState())
     val authUiState = _authUiState.asStateFlow()
@@ -26,11 +20,11 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
 
     fun onNameChange(name: String) {
-        _authUiState.update { it.copy(name = name) }
+        _authUiState.update { it.copy(name = name, isNameError = false) }
     }
 
     fun onPasswordChange(password: String) {
-        _authUiState.update { it.copy(password = password) }
+        _authUiState.update { it.copy(password = password, isPasswordError = false) }
     }
 
     fun onPassWordVisibilityChange() {
@@ -38,56 +32,55 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     }
 
-    fun onErrorDialogDismiss() {
-        _authUiState.update { it.copy(errorMessage = null) }
-    }
 
     fun onLogin() {
-
-        val loginRequest = LoginRequest(authUiState.value.name, authUiState.value.password)
-
         viewModelScope.launch {
+            _authUiState.update { it.copy(isLoading = true) }
+            when (val result = loginUseCase(_authUiState.value.name, _authUiState.value.password)) {
+                is Result.Success -> {
+                    TokenManager.token = result.data.key
+                    _authUiState.update { it.copy(isLoading = false, name = "", password = "") }
+                    _autUiEvent.emit(AuthUiEvent.NavigateToMain)
+                }
 
-            authRepository.login(loginRequest).collect { result ->
-
-                when (result) {
-
-                    is Result.Loading -> {
-                        _authUiState.update { it.copy(isLoading = true) }
-                    }
-
-
-                    is Result.Success -> {
-                        _authUiState.update {
-                            it.copy(
-                                isLoading = false,
-                                name = "",
-                                password = "",
-
-                                )
+                is Result.Error -> {
+                    when (result.e) {
+                        is LoginValidationException.FieldRequired -> {
+                            val isNameError = result.e.field == LoginField.USERNAME
+                            val isPasswordError = result.e.field == LoginField.PASSWORD
+                            _authUiState.update {
+                                it.copy(isLoading = false, isNameError = isNameError, isPasswordError = isPasswordError)
+                            }
                         }
-                        TokenManager.token = result.data.token
-                        _autUiEvent.emit(AuthUiEvent.NavigateToMain)
 
-                    }
+                        is LoginValidationException.NameOrPasswordIncorrect -> {
+                            _authUiState.update { it.copy(isLoading = false) }
+                            _autUiEvent.emit(AuthUiEvent.DisplayErroMessage("Nom d'utilisateur ou mot de passe incorrect"))
+                        }
 
-                    is Result.Error -> {
-                        _authUiState.update {
-                            it.copy(
-                                isLoading = false,
-                                errorMessage = result.e?.message ?: "Erreur inconnue",
+                        else -> {
+                            _authUiState.update { it.copy(isLoading = false) }
+                            _autUiEvent.emit(
+                                AuthUiEvent.DisplayErroMessage(
+                                    result.e?.message ?: "Une erreur inconnue est survenue"
+                                )
                             )
                         }
                     }
                 }
-
             }
-
         }
-
     }
 
 
+    fun onErrorDialogShown(message: String) {
+        val safeMessage = message.ifBlank { "Une erreur est survenue" }
+        _authUiState.update { it.copy(showErrorDialog = true, errorDialogMessage = safeMessage) }
+    }
+
+    fun onDialogDismiss() {
+        _authUiState.update { it.copy(showErrorDialog = false, errorDialogMessage = "") }
+    }
 }
 
 
@@ -95,13 +88,20 @@ data class AuthUiState(
     val name: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
     val isPassWordVisible: Boolean = false,
-    val userInfo: UserInfoResponse = UserInfoResponse(username = "", role = Role.CB, 0, 0, 0)
-)
+
+    val isNameError: Boolean = false,
+    val isPasswordError: Boolean = false,
+    val isNameOrPasswordIncorrect: Boolean = false,
+
+    val showErrorDialog: Boolean = false,
+    val errorDialogMessage: String = "",
+
+    )
 
 sealed class AuthUiEvent() {
 
     object NavigateToMain : AuthUiEvent()
+    data class DisplayErroMessage(val message: String) : AuthUiEvent()
 
 }

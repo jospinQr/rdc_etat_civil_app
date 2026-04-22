@@ -26,6 +26,7 @@ import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,9 +42,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.auth0.jwt.JWT
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.megamind.rdc_etat_civil_app.di.TokenManager
-import org.megamind.rdc_etat_civil_app.ui.NavBarItem
+import org.megamind.rdc_etat_civil_app.domain.model.Role
+import org.megamind.rdc_etat_civil_app.ui.screen.main.NavBarItem
 import org.megamind.rdc_etat_civil_app.ui.component.DrawerHeader
 import org.megamind.rdc_etat_civil_app.ui.component.NavigationDrawerItems
 import org.megamind.rdc_etat_civil_app.ui.navigation.AppNavHost
@@ -51,21 +54,33 @@ import org.megamind.rdc_etat_civil_app.ui.navigation.Destination
 
 @Composable
 fun MainScreen(
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
+    onLoginScreenVisibilityChange: (Boolean) -> Unit = {}
 ) {
 
-
-    MainScreenContent(windowSizeClass = windowSizeClass)
+    MainScreenContent(
+        windowSizeClass = windowSizeClass,
+        onLoginScreenVisibilityChange = onLoginScreenVisibilityChange
+    )
 
 }
 
 @Composable
-fun MainScreenContent(windowSizeClass: WindowSizeClass) {
+fun MainScreenContent(
+    windowSizeClass: WindowSizeClass,
+    onLoginScreenVisibilityChange: (Boolean) -> Unit
+) {
 
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val isLoginVisible = currentDestination?.hierarchy?.any {
+        it.route == Destination.LOGIN.name
+    } == true
+    LaunchedEffect(isLoginVisible) {
+        onLoginScreenVisibilityChange(isLoginVisible)
+    }
 
 
     // Déterminer si on doit afficher le BottomBar
@@ -84,36 +99,28 @@ fun MainScreenContent(windowSizeClass: WindowSizeClass) {
         windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.MEDIUM
 
 
-    val navBarItems = listOf(
-        NavBarItem("Tableau de bord", Icons.Rounded.Dashboard, Destination.DASHBOARD.name),
-        NavBarItem("Naissances", Icons.Rounded.BabyChangingStation, Destination.NAISSANCE.name),
-        NavBarItem("Mariages", Icons.Rounded.People, Destination.MARIAGE.name),
-        NavBarItem("Decès", Icons.Rounded.Grade, Destination.DECES.name),
-        NavBarItem("Paramètres", Icons.Rounded.Settings, Destination.SETTINGS.name),
+//    if (isCompact) {
+//
+//        AdminCompactMainScreen(
+//            windowSizeClass = windowSizeClass,
+//            navBarItems = navBarItems,
+//            showBottomBar = showBottomBar,
+//            currentDestination = currentDestination,
+//            navController = navController,
+//
+//
+//            )
+//    } else {
+    AdminExpendedMainScreen(
+        windowSizeClass = windowSizeClass,
+        navBarItems = navBarItems,
+        showBottomBar = showBottomBar,
+        currentDestination = currentDestination,
+        navController = navController
 
-        )
+    )
 
-    if (isCompact) {
-
-        AdminCompactMainScreen(
-            windowSizeClass = windowSizeClass,
-            navBarItems = navBarItems,
-            showBottomBar = showBottomBar,
-            currentDestination = currentDestination,
-            navController = navController,
-
-
-            )
-    } else {
-        AdminExpendedMainScreen(
-            windowSizeClass = windowSizeClass,
-            navBarItems = navBarItems,
-            showBottomBar = showBottomBar,
-            currentDestination = currentDestination,
-            navController = navController
-
-        )
-    }
+    //2 }
 
 }
 
@@ -173,7 +180,7 @@ private fun AdminCompactMainScreen(
         AppNavHost(
             modifier = Modifier.padding(innerPadding),
             navController = navController,
-            windowSizeClass = windowSizeClass
+            windowSizeClass = windowSizeClass,
         )
 
 
@@ -193,9 +200,8 @@ private fun AdminExpendedMainScreen(
 ) {
 
 
-    val userName = JWT.decode(TokenManager.token).getClaim("sub").asString()
-    val userRole = JWT.decode(TokenManager.token).getClaim("role").asString()
-
+//    val userName = JWT.decode(TokenManager.token).getClaim("sub").asString()
+//    val userRole = JWT.decode(TokenManager.token).getClaim("role").asString()
 
 
     Scaffold() { innerPadding ->
@@ -221,7 +227,7 @@ private fun AdminExpendedMainScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
 
-                            DrawerHeader(userName = userName, userRole = userRole)
+                            DrawerHeader(userName = "joe", userRole = Role.ADMIN.name)
 
                             // Les premiers items de navigation (sans les 2 derniers)
                             navBarItems.dropLast(2).forEachIndexed { index, item ->
