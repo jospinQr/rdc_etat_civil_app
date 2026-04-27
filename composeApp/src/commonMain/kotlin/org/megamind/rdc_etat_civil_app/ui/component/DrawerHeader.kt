@@ -12,6 +12,7 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -27,50 +28,11 @@ import rdc_etat_civil_app.composeapp.generated.resources.sos
 
 
 @Composable
-fun DrawerHeader(modifier: Modifier = Modifier, userName: String = "", userRole: String = "") {
+fun DrawerHeader(modifier: Modifier = Modifier) {
 
-
-    Column(modifier = modifier) {
-        // En-tête avec logo
-        Text(
-            text = StringValues.appName,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Row {
-
-            Image(
-                modifier = Modifier
-                    .size(78.dp)
-                    .clip(RoundedCornerShape(100)),
-                painter = painterResource(Res.drawable.sos),
-                contentDescription = null
-            )
-
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Row {
-
-            Text(
-                userName,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                )
-            )
-            Text(
-                userRole,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                )
-            )
-
-        }
-
-
-        Divider(modifier = Modifier.padding(vertical = 8.dp))
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Logo(86.dp)
+        Text("Etat-Civil", style = MaterialTheme.typography.headlineMedium)
     }
 
 }

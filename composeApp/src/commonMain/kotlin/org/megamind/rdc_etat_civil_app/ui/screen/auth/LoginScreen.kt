@@ -35,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -60,6 +61,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.dsl.module
+import org.megamind.rdc_etat_civil_app.ui.component.Logo
 import org.megamind.rdc_etat_civil_app.ui.screen.auth.component.AuthTextField
 import org.megamind.yangu_stock.ui.components.ErrorDialog
 import org.megamind.yangu_stock.ui.components.LoadinDialog
@@ -80,19 +82,13 @@ fun LoginScreen(
 ) {
 
     val uiState by viewModel.authUiState.collectAsStateWithLifecycle()
-    val uiEvent = viewModel.authUiEvent
 
-    LaunchedEffect(viewModel) {
 
-        uiEvent.collect {
+    LaunchedEffect(Unit) {
+        viewModel.authUiEvent.collect {
             when (it) {
-                AuthUiEvent.NavigateToMain -> {
-                    onNavigateToMain()
-                }
-
-                is AuthUiEvent.DisplayErroMessage -> {
-                    viewModel.onErrorDialogShown(it.message)
-                }
+                AuthUiEvent.NavigateToMain -> onNavigateToMain()
+                is AuthUiEvent.DisplayErroMessage -> viewModel.onErrorDialogShown(it.message)
             }
         }
     }
@@ -104,18 +100,8 @@ fun LoginScreen(
         windowSizeClass = windowSizeClass,
         onLogin = { viewModel.onLogin() },
         onPassWordVisibilityChange = viewModel::onPassWordVisibilityChange,
-
-
-        )
-
-    if (uiState.showErrorDialog) {
-        ErrorDialog(
-            showDialog = uiState.showErrorDialog,
-            onDismissRequest = viewModel::onDialogDismiss,
-            errorMessage = uiState.errorDialogMessage
-        )
-    }
-
+        onErrorDialogDismiss = viewModel::onDialogDismiss
+    )
 }
 
 @Composable
@@ -126,8 +112,9 @@ fun LoginScreenContent(
     onPasswordChange: (String) -> Unit = {},
     onLogin: () -> Unit = {},
     onPassWordVisibilityChange: () -> Unit = {},
+    onErrorDialogDismiss: () -> Unit = {}
 
-    ) {
+) {
     val nameFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(nameFocusRequester) {
@@ -200,30 +187,15 @@ fun LoginScreenContent(
     if (uiState.isLoading) {
         LoadinDialog()
     }
+    ErrorDialog(
+        showDialog = uiState.showErrorDialog,
+        onDismissRequest = onErrorDialogDismiss,
+        errorMessage = uiState.errorDialogMessage
+    )
 
 }
 
 
-@Composable
-fun Logo(size: Dp) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
-
-        Text(
-            "MINISTÈRE DE L’INTÉRIEUR, \n SECURITE, DECENTRALISATION ET AFFAIRES COUTUMIERES",
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
-            textAlign = TextAlign.Center
-        )
-        Image(
-
-            modifier = Modifier.size(size = size),
-            painter = painterResource(Res.drawable.min),
-            contentDescription = null,
-            contentScale = ContentScale.Fit
-        )
-
-    }
-}
 
 @Composable
 private fun LoginCard(
@@ -293,7 +265,7 @@ private fun LoginCard(
                     isError = uiState.isPasswordError,
                     supportText = "Mot de passe requis",
                     imeAction = ImeAction.Done,
-                    onDone = {onLogin()}
+                    onDone = { onLogin() }
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(modifier = Modifier.fillMaxWidth(.5f), onClick = onLogin) {

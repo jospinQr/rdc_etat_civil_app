@@ -16,7 +16,7 @@ javaJwt = "4.5.0"
 junit = "4.13.2"
 kotlin = "2.2.20"
 kotlinx-coroutines = "1.10.2"
-
+datastore = "1.2.1"
 
 kotlinxDatetime = "0.7.1-0.6.x-compat"
 ksp = "2.2.0-2.0.2"
@@ -66,6 +66,8 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIconsExtendedVersion" }
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatformSettings" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+androidx-dataStore = { module = "androidx.datastore:datastore", version.ref = "datastore" }
+androidx-dataStore-preferneces = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

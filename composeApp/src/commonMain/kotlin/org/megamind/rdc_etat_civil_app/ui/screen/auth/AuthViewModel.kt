@@ -5,12 +5,14 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.megamind.rdc_etat_civil_app.di.TokenManager
+import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginField
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginValidationException
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
-class AuthViewModel(private val loginUseCase: LoginUseCase) : ViewModel() {
+class AuthViewModel(private val loginUseCase: LoginUseCase, private val dataStoreRepository: DataStoreRepository) :
+    ViewModel() {
 
     private val _authUiState = MutableStateFlow(AuthUiState())
     val authUiState = _authUiState.asStateFlow()
@@ -38,9 +40,11 @@ class AuthViewModel(private val loginUseCase: LoginUseCase) : ViewModel() {
             _authUiState.update { it.copy(isLoading = true) }
             when (val result = loginUseCase(_authUiState.value.name, _authUiState.value.password)) {
                 is Result.Success -> {
-                    TokenManager.token = result.data.key
+
                     _authUiState.update { it.copy(isLoading = false, name = "", password = "") }
                     _autUiEvent.emit(AuthUiEvent.NavigateToMain)
+                    dataStoreRepository.saveToken(result.data.key)
+
                 }
 
                 is Result.Error -> {
@@ -80,6 +84,10 @@ class AuthViewModel(private val loginUseCase: LoginUseCase) : ViewModel() {
 
     fun onDialogDismiss() {
         _authUiState.update { it.copy(showErrorDialog = false, errorDialogMessage = "") }
+    }
+
+    fun clearUiState() {
+        _authUiState.value = AuthUiState()
     }
 }
 

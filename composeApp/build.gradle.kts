@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeHotReload)
     alias(libs.plugins.jetbrains.kotlin.serialization)
-    alias (libs.plugins.ksp)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -17,9 +17,9 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-    
+
     jvm()
-    
+
     sourceSets {
         androidMain.dependencies {
             implementation(compose.preview)
@@ -56,6 +56,9 @@ kotlin {
             implementation(libs.multiplatform.settings)
             implementation(libs.okio)
             implementation(libs.adaptive)
+            implementation(libs.androidx.dataStore)
+            implementation(libs.androidx.dataStore.preferneces)
+
 
             implementation(libs.java.jwt)
         }

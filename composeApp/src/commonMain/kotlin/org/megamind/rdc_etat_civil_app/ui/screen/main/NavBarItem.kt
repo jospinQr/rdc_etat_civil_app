@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BabyChangingStation
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Grade
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,5 +32,6 @@ val navBarItems = listOf(
     NavBarItem("Mariages", Icons.Rounded.Grade, Destination.MARIAGE.name),
     NavBarItem("Decès", Icons.Rounded.People, Destination.DECES.name),
     NavBarItem("Paramètres", Icons.Rounded.Settings, Destination.SETTINGS.name),
+    NavBarItem("A propos", Icons.Rounded.Info, Destination.ABOUT.name),
 
     )
