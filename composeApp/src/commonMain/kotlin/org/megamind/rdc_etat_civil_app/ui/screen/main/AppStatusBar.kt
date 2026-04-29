@@ -95,6 +95,18 @@ fun AppStatusBar(
                 Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(11.dp))
                 StatusText(userName)
                 RoleBadge(userRole)
+                if (provinceId != null) {
+                    RoleBadge("Province: $provinceId")
+                }
+
+                if (entiteId != null) {
+                    RoleBadge("Entitite: $entiteId")
+                }
+                if (communeId != null) {
+                    RoleBadge("Commune: $communeId")
+                }
+
+
                 VerticalDivider(modifier = Modifier.height(12.dp))
                 StatusText("RDC État Civil — $appVersion")
             }

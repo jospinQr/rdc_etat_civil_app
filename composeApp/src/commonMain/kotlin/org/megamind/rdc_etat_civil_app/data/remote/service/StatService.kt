@@ -1,0 +1,43 @@
+package org.megamind.rdc_etat_civil_app.data.remote.service
+
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.*
+import org.megamind.rdc_etat_civil_app.data.remote.dto.stat.StatistiqueResponseDto
+import org.megamind.rdc_etat_civil_app.data.service.safeApiCall
+import org.megamind.rdc_etat_civil_app.utilis.Result
+
+
+class StatService(private val httpClient: HttpClient) {
+
+
+    suspend fun findGlobalStat(): Result<StatistiqueResponseDto> {
+        return safeApiCall<StatistiqueResponseDto> {
+            httpClient.get("statistiques")
+        }
+    }
+
+    suspend fun findProvinceStat(idProvince: Long): Result<StatistiqueResponseDto> {
+        return safeApiCall<StatistiqueResponseDto> {
+            httpClient.get("statistiques?provinceId=$idProvince&grouperPar=ENTITE")
+        }
+
+    }
+
+
+    suspend fun findEntiteStat(idEntite: Long): Result<StatistiqueResponseDto> {
+        return safeApiCall<StatistiqueResponseDto> {
+            httpClient.get("statistiques?entiteId=$idEntite&grouperPar=COMMUNE")
+        }
+
+    }
+
+    suspend fun findCommuneStat(idCommune: Long): Result<StatistiqueResponseDto> {
+        return safeApiCall<StatistiqueResponseDto> {
+            httpClient.get("/statistiques?communeId=$idCommune")
+        }
+
+    }
+
+
+}

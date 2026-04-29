@@ -29,7 +29,6 @@ private fun DashBoardScreenContent() {
             contentAlignment = Alignment.Center
         ) {
 
-
             Text("DashBoard")
 
         }

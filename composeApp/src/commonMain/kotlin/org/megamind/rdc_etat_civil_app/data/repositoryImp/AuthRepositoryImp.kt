@@ -1,6 +1,6 @@
 package org.megamind.rdc_etat_civil_app.data.repositoryImp
 
-import org.megamind.rdc_etat_civil_app.data.service.AuthService
+import org.megamind.rdc_etat_civil_app.data.remote.service.AuthService
 import org.megamind.rdc_etat_civil_app.data.service.dto.LoginRequest
 import org.megamind.rdc_etat_civil_app.data.service.dto.RegisterRequest
 import org.megamind.rdc_etat_civil_app.domain.model.Role

@@ -113,7 +113,10 @@ private fun AdminExpendedMainScreen(
     Scaffold(bottomBar = {
         if (showBottomBar) AppStatusBar(
             userName = uiState.userName ?: "",
-            userRole = uiState.userRole?.name ?: ""
+            userRole = uiState.userRole?.name ?: "",
+            entiteId = uiState.idEntite?.toString(),
+            provinceId = uiState.idProvince?.toString(),
+            communeId = uiState.idCommune?.toString(),
         )
     }) { innerPadding ->
 
