@@ -12,9 +12,7 @@ class StatRespositoryImp(private val service: StatService) : StatRepository {
     override suspend fun findGlobalStat(): Result<StatistiqueGen> {
         return when (val result = service.findGlobalStat()) {
             is Result.Success -> Result.Success(result.data.toDomain())
-            is Result.Error -> {
-                Result.Error(result.e)
-            }
+            is Result.Error -> Result.Error(result.e)
         }
     }
 

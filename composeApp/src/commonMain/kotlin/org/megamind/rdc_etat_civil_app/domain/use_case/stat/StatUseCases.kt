@@ -23,9 +23,3 @@ class FindCommuneStatUseCase(private val statRepository: StatRepository) {
         statRepository.findCommuneStat(idCommune)
 }
 
-data class StatUseCases(
-    val findGlobalStat: FindGlobalStatUseCase,
-    val findProvinceStat: FindProvinceStatUseCase,
-    val findEntiteStat: FindEntiteStatUseCase,
-    val findCommuneStat: FindCommuneStatUseCase
-)

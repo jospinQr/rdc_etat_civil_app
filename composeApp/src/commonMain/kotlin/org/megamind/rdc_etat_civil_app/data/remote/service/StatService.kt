@@ -12,6 +12,8 @@ class StatService(private val httpClient: HttpClient) {
 
 
     suspend fun findGlobalStat(): Result<StatistiqueResponseDto> {
+
+
         return safeApiCall<StatistiqueResponseDto> {
             httpClient.get("statistiques")
         }
@@ -34,7 +36,7 @@ class StatService(private val httpClient: HttpClient) {
 
     suspend fun findCommuneStat(idCommune: Long): Result<StatistiqueResponseDto> {
         return safeApiCall<StatistiqueResponseDto> {
-            httpClient.get("/statistiques?communeId=$idCommune")
+            httpClient.get("statistiques?communeId=$idCommune")
         }
 
     }

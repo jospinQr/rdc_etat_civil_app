@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import org.megamind.rdc_etat_civil_app.di.TokenManager
 import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginField
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase

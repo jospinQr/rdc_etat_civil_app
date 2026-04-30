@@ -71,6 +71,3 @@ sealed class AppError {
     data class ApiError(val message: String) : AppError()
     data class UnknownError(val message: String) : AppError()
 }
-
-
-
