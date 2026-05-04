@@ -37,28 +37,16 @@ fun AppNavHost(
         startDestination = startDestination,
         // ✅ Transition par défaut pour TOUTES les destinations
         enterTransition = {
-            slideInHorizontally(
-                initialOffsetX = { it },
-                animationSpec = tween(TRANSITION_DURATION, easing = EaseInOut)
-            ) + fadeIn(tween(TRANSITION_DURATION))
+            fadeIn(tween(TRANSITION_DURATION))
         },
         exitTransition = {
-            slideOutHorizontally(
-                targetOffsetX = { -it / 3 },
-                animationSpec = tween(TRANSITION_DURATION, easing = EaseInOut)
-            ) + fadeOut(tween(TRANSITION_DURATION))
+            fadeOut(tween(TRANSITION_DURATION))
         },
         popEnterTransition = {
-            slideInHorizontally(
-                initialOffsetX = { -it / 3 },
-                animationSpec = tween(TRANSITION_DURATION, easing = EaseInOut)
-            ) + fadeIn(tween(TRANSITION_DURATION))
+            fadeIn(tween(TRANSITION_DURATION))
         },
         popExitTransition = {
-            slideOutHorizontally(
-                targetOffsetX = { it },
-                animationSpec = tween(TRANSITION_DURATION, easing = EaseInOut)
-            ) + fadeOut(tween(TRANSITION_DURATION))
+            fadeOut(tween(TRANSITION_DURATION))
         }
     ) {
         // ✅ LOGIN — transition spéciale : scale + fade (effet "zoom out" moderne)

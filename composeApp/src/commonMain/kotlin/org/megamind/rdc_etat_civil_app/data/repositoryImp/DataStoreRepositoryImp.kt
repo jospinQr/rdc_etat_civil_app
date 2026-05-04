@@ -11,7 +11,7 @@ class DataStoreRepositoryImp : DataStoreRepository {
     override suspend fun saveToken(token: String) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.TOKEN] = token
-            println("Saving token $token")
+
         }
     }
 

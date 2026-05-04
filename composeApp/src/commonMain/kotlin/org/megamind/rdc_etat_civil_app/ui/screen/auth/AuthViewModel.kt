@@ -8,9 +8,14 @@ import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginField
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginValidationException
+import org.megamind.rdc_etat_civil_app.domain.use_case.province.GetAllProvincesAndInsertIntoLocal
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
-class AuthViewModel(private val loginUseCase: LoginUseCase, private val dataStoreRepository: DataStoreRepository) :
+class AuthViewModel(
+    private val loginUseCase: LoginUseCase,
+    private val dataStoreRepository: DataStoreRepository,
+    private val getAllProvinceAndInsertIntoLocalUSeCase: GetAllProvincesAndInsertIntoLocal
+) :
     ViewModel() {
 
     private val _authUiState = MutableStateFlow(AuthUiState())
@@ -44,6 +49,8 @@ class AuthViewModel(private val loginUseCase: LoginUseCase, private val dataStor
                     _autUiEvent.emit(AuthUiEvent.NavigateToMain)
                     dataStoreRepository.saveToken(result.data.key)
 
+                    getAllProvinceAndInsertIntoLocalUSeCase()
+
                 }
 
                 is Result.Error -> {
@@ -52,7 +59,11 @@ class AuthViewModel(private val loginUseCase: LoginUseCase, private val dataStor
                             val isNameError = result.e.field == LoginField.USERNAME
                             val isPasswordError = result.e.field == LoginField.PASSWORD
                             _authUiState.update {
-                                it.copy(isLoading = false, isNameError = isNameError, isPasswordError = isPasswordError)
+                                it.copy(
+                                    isLoading = false,
+                                    isNameError = isNameError,
+                                    isPasswordError = isPasswordError
+                                )
                             }
                         }
 

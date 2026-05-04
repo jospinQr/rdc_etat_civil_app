@@ -1,15 +1,21 @@
 package org.megamind.rdc_etat_civil_app.ui.screen.dashBoard
 
-
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,200 +23,283 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BabyChangingStation
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PersonOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
+import kotlinx.io.Segment
 import org.koin.compose.viewmodel.koinViewModel
+import org.megamind.rdc_etat_civil_app.domain.model.ActeNaissance
+import org.megamind.rdc_etat_civil_app.ui.component.DataTable
 
+// ─── Palette sémantique ───────────────────────────────────────────────────────
+
+private val ColorNaissance = Color(0xFF185FA5)
+private val ColorNaissanceBg = Color(0xFFE6F1FB)
+private val ColorFille = Color(0xFFD4537E)
+private val ColorFilleBg = Color(0xFFFBEAF0)
+private val ColorMariage = Color(0xFF1D9E75)
+private val ColorMariageBg = Color(0xFFE1F5EE)
+private val ColorDeces = Color(0xFF5F5E5A)
+private val ColorDecesBg = Color(0xFFF1EFE8)
+private val ColorGrid = Color(0x1A888888)
+
+// ─── Entry point ──────────────────────────────────────────────────────────────
 
 @Composable
 fun DashBoardScreen(
-    modifier: Modifier = Modifier, windowSizeClass: WindowSizeClass, viewModel: DashBoardViewModel = koinViewModel()
+    modifier: Modifier = Modifier,
+    windowSizeClass: WindowSizeClass,
+    viewModel: DashBoardViewModel = koinViewModel()
 ) {
-
-
-    val uistate by viewModel.uiState.collectAsStateWithLifecycle()
-    DashBoardScreenContent(uisState = uistate)
-
-
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    DashBoardScreenContent(
+        uiState = uiState,
+        onSelectedPeriodChange = viewModel::onSelectedPeriodChange
+    )
 }
 
+// ─── Content ──────────────────────────────────────────────────────────────────
+
 @Composable
-private fun DashBoardScreenContent(uisState: DashBoardUisState) {
+private fun DashBoardScreenContent(
+    uiState: DashBoardUisState,
+    onSelectedPeriodChange: (PeriodFilter) -> Unit = {}
+) {
     Scaffold { innerPadding ->
 
 
-        Box(
-            modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center
-        ) {
-
-            Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-
-                Box(contentAlignment = Alignment.Center) {
-
-                    Text("Tableau de bord")
-
+        when {
+            uiState.isLoading -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
                 }
 
-                if (uisState.isLoading) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Chargement des statistiques...",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
+            }
 
-                uisState.errorMessage?.let { message ->
-                    Spacer(modifier = Modifier.height(8.dp))
+            uiState.errorMessage != null -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = message,
+                        text = uiState.errorMessage,
                         color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = 16.dp)
+                        style = MaterialTheme.typography.bodyMedium
                     )
                 }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                StatCardSection(uisState)
-
             }
+
+            else -> {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(
+                            text = "Tableau de bord",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
+                        )
+                        FilterSegmentedButton(
+                            uiState = uiState,
+                            onSelectedPeriodChange = onSelectedPeriodChange
+                        )
+                    }
+                    SectionLabel(text = "Indicateurs clés", action = { })
+                    SectionKPIcard(uiState)
+                    SectionLabel("Visualisation")
+                    ChartsRow(uiState)
+
+                }
+            }
+
 
         }
     }
 }
 
+// ─── Section label ────────────────────────────────────────────────────────────
+
 @Composable
-private fun StatCardSection(uisState: DashBoardUisState) {
-
-
-    val kpiData = listOf(
-        StatCardData(
-            label = "Total naissances",
-            value = uisState.totalNaissance.toString(),
-            icon = Icons.Rounded.BabyChangingStation,
-            accentColor = MaterialTheme.colorScheme.primary,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-        ),
-
-        StatCardData(
-            label = "Total naissances garçons",
-            value = uisState.hommeNaissance.toString(),
-            icon = Icons.Rounded.BabyChangingStation,
-            accentColor = MaterialTheme.colorScheme.primary,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-        ),
-
-        StatCardData(
-            label = "Total naissances filles",
-            value = uisState.femmeNaissance.toString(),
-            icon = Icons.Rounded.BabyChangingStation,
-            accentColor = MaterialTheme.colorScheme.primary,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-        ),
-        StatCardData(
-            label = "Total Mariages",
-            value = uisState.totalMariage.toString(),
-            icon = Icons.Rounded.BabyChangingStation,
-            accentColor = MaterialTheme.colorScheme.primary,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-        ),
-
-        StatCardData(
-            label = "Total Decès",
-            value = uisState.totalDeces.toString(),
-            icon = Icons.Rounded.BabyChangingStation,
-            accentColor = MaterialTheme.colorScheme.primary,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-        ),
-
-        StatCardData(
-            label = "Total Decès garcons",
-            value = uisState.hommeDeces.toString(),
-            icon = Icons.Rounded.BabyChangingStation,
-            accentColor = MaterialTheme.colorScheme.primary,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-        ),
-        StatCardData(
-            label = "Total Decès filles",
-            value = uisState.femmeDeces.toString(),
-            icon = Icons.Rounded.BabyChangingStation,
-            accentColor = MaterialTheme.colorScheme.primary,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-        ),
-
-
-        )
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-
-        kpiData.forEach { kpiData ->
-            StatCard(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                data = kpiData,
-                uisState = uisState
+private fun SectionLabel(text: String, action: @Composable () -> Unit? = {}) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(
+            text = text, style = MaterialTheme.typography.labelMedium.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 0.05.em
             )
-        }
+        )
 
+        action()
     }
-
 }
 
+// ─── Filter Segmented Buttons ─────────────────────────────────────────────
 
 @Composable
-private fun StatCard(data: StatCardData, uisState: DashBoardUisState, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(0.dp)
+private fun FilterSegmentedButton(
+    uiState: DashBoardUisState,
+    onSelectedPeriodChange: (PeriodFilter) -> Unit
+) {
+
+
+    val shape = MaterialTheme.shapes.small
+    // Animation couleur de fond
+
+
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 22.dp)
+            .clip(shape)
+            .border(
+                width = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+                shape = shape
+            )
+            .height(32.dp),                   // hauteur fixe compacte
+        horizontalArrangement = Arrangement.Center
     ) {
-        if (uisState.isLoading) {
-            Box(modifier = Modifier) {
-                CircularProgressIndicator()
+        PeriodFilter.entries.forEachIndexed { index, periode ->
+
+            val isSelected = uiState.selectedPeriod == periode
+            val bgColor by animateColorAsState(
+                targetValue = if (isSelected)
+                    MaterialTheme.colorScheme.primary
+                else
+                    Color.Transparent,
+                animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+                label = "segmented_bg_${periode.name}"
+            )
+
+            // Animation couleur du texte
+            val textColor by animateColorAsState(
+                targetValue = if (isSelected)
+                    MaterialTheme.colorScheme.onPrimary
+                else
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+                label = "segmented_text_${periode.name}"
+            )
+
+            // Séparateur vertical entre boutons
+            if (index != 0) {
+                Box(
+                    modifier = Modifier
+                        .width(0.5.dp)
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.outlineVariant)
+                )
             }
-            return@Card
-        }
-        Box(modifier = Modifier) {
-            // Accent bar top
+
             Box(
                 modifier = Modifier
 
-                    .height(3.dp)
-                    .background(data.accentColor, RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .align(Alignment.TopCenter)
+                    .fillMaxHeight()
+                    .background(color = bgColor)
+                    .clickable { onSelectedPeriodChange(periode) }
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center
+            ) {
+
+                Text(
+
+                    text = periode.name,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
+                        color = textColor
+                    )
+                )
+
+            }
+        }
+    }
+
+
+}
+
+
+// ─── KPI Cards ────────────────────────────────────────────────────────────────
+
+@Composable
+private fun SectionKPIcard(uiState: DashBoardUisState) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        maxItemsInEachRow = 5
+    ) {
+        buildKpiList(uiState).forEach { data ->
+            StatCard(modifier = Modifier.weight(1f), data = data)
+        }
+    }
+}
+
+@Composable
+private fun StatCard(data: StatCardData, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(0.dp)
+    ) {
+        Box {
+            // Barre d'accent colorée en haut de la card
+            Box(
+                modifier = Modifier.fillMaxWidth().height(3.dp).background(
+                    color = data.accentColor,
+                    shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                ).align(Alignment.TopCenter)
             )
 
-            Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 14.dp)) {
-                // Icon
-                Row {
+            Column(
+                modifier = Modifier.padding(
+                    start = 14.dp, end = 14.dp, top = 18.dp, bottom = 14.dp
+                ), verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Icône + label
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        modifier = Modifier
-                            .size(32.dp)
+                        modifier = Modifier.size(32.dp)
                             .background(data.iconBg, RoundedCornerShape(8.dp)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -221,57 +310,468 @@ private fun StatCard(data: StatCardData, uisState: DashBoardUisState, modifier: 
                             modifier = Modifier.size(16.dp)
                         )
                     }
-
-                    Spacer(Modifier.width(12.dp))
-
-                    // Label
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = data.label.uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.sp,
+                            fontSize = 9.sp,
                             letterSpacing = 0.06.em,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        ),
+                        maxLines = 2
                     )
                 }
 
-                Spacer(Modifier.height(4.dp))
-
-                // Value
+                // Valeur principale
                 Text(
-                    text = data.value,
-                    style = MaterialTheme.typography.headlineMedium.copy(
+                    text = data.value, style = MaterialTheme.typography.headlineMedium.copy(
                         fontSize = 26.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 )
 
-                Spacer(Modifier.height(6.dp))
-
-                // Trend
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-
-//                    if (data.subValue != null)
-//                        Text(
-//                            text = data.subValue,
-//                            style = MaterialTheme.typography.labelSmall.copy(
-//                                color = data.accentColor,
-//                                fontSize = 11.sp
-//                            )
-//                        )
+                // Sous-texte contextuel optionnel
+                data.subText?.let { sub ->
+                    Text(
+                        text = sub, style = MaterialTheme.typography.labelSmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp
+                        )
+                    )
                 }
             }
         }
     }
 }
 
+// ─── Charts row ───────────────────────────────────────────────────────────────
+
+@Composable
+private fun ChartsRow(uiState: DashBoardUisState) {
+    Row(
+        modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        ChartCard(modifier = Modifier.weight(1f), title = "Répartition naissances") {
+            DonutChart(
+                slices = listOf(
+                    DonutSlice("Garçons", uiState.hommeNaissance.toFloat(), ColorNaissance),
+                    DonutSlice("Filles", uiState.femmeNaissance.toFloat(), ColorFille)
+                ),
+                total = uiState.totalNaissance,
+                centerLabel = "Total",
+                modifier = Modifier.fillMaxWidth().height(200.dp)
+            )
+        }
+
+        ChartCard(modifier = Modifier.weight(1f), title = "Synthèse événements") {
+            BarChart(
+                bars = listOf(
+                    BarData("Naissances", uiState.totalNaissance.toFloat(), ColorNaissance),
+                    BarData("Mariages", uiState.totalMariage.toFloat(), ColorMariage),
+                    BarData("Décès", uiState.totalDeces.toFloat(), ColorDeces)
+                ), modifier = Modifier.fillMaxWidth().height(200.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChartCard(
+    modifier: Modifier = Modifier, title: String, content: @Composable () -> Unit
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(0.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = title, style = MaterialTheme.typography.labelMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+            content()
+        }
+    }
+}
+
+// ─── Donut Chart — 100% Canvas Compose, sans API native ──────────────────────
+
+private data class DonutSlice(val label: String, val value: Float, val color: Color)
+
+@Composable
+private fun DonutChart(
+    slices: List<DonutSlice>,
+    total: Int,
+    centerLabel: String,
+    modifier: Modifier = Modifier,
+    strokeWidth: Dp = 18.dp      // trait plus fin = look moderne
+) {
+    val totalValue = slices.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(1f)
+
+    val animProgress = remember { Animatable(0f) }
+    LaunchedEffect(total) {
+        animProgress.snapTo(0f)
+        animProgress.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+    }
+    val progress by animProgress.asState()
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        // Donut compact : taille fixe, pas d'aspectRatio(1f) depuis l'appelant
+        Box(
+            modifier = Modifier.size(120.dp),   // taille fixe petite
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+                val sw = strokeWidth.toPx()
+                val diameter = minOf(size.width, size.height)
+                val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
+                val arcSize = Size(diameter, diameter)
+
+                // Track gris subtil
+                drawArc(
+                    color = Color(0xFFE8E8E8),
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = sw, cap = StrokeCap.Round)
+                )
+
+                // Segments animés
+                var startAngle = -90f
+                slices.forEach { slice ->
+                    val sweep = (slice.value / totalValue) * 360f * progress
+                    drawArc(
+                        color = slice.color,
+                        startAngle = startAngle,
+                        sweepAngle = sweep,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(width = sw, cap = StrokeCap.Round)
+                    )
+                    startAngle += sweep
+                }
+            }
+
+            // Texte central — gras et compact
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = total.toString(), style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                )
+                Text(
+                    text = centerLabel, style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+            }
+        }
+
+        // Légende compacte inline
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            slices.forEach { slice ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.size(8.dp).clip(RoundedCornerShape(2.dp))
+                            .background(slice.color)
+                    )
+                    Text(
+                        text = "${slice.label} · ${slice.value.toInt()}",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ─── Bar Chart — labels de valeur en Text Compose, sans nativeCanvas ─────────
+
+private data class BarData(val label: String, val value: Float, val color: Color)
+
+/**
+ * Graphique en barres 100% multiplateforme.
+ *
+ * Stratégie pour les labels de valeur au-dessus des barres :
+ *   - On mesure la taille réelle du Canvas avec [onSizeChanged].
+ *   - On calcule la position Y de chaque label via [LocalDensity]
+ *     et on les positionne avec des [Box] en overlay dans le même [Box] parent.
+ *   - Aucun appel à nativeCanvas / android.graphics.
+ */
+@Composable
+private fun BarChart(
+    bars: List<BarData>, modifier: Modifier = Modifier
+) {
+    val maxValue = bars.maxOfOrNull { it.value }?.coerceAtLeast(1f) ?: 1f
+
+    val animProgress = remember { Animatable(0f) }
+    LaunchedEffect(bars) {
+        animProgress.snapTo(0f)
+        animProgress.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
+    }
+    val progress by animProgress.asState()
+
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+
+    // Marges internes identiques dans le Canvas et dans les overlays
+    val padTop = 20.dp   // espace pour le label de valeur
+    val padBottom = 4.dp
+    val padH = 8.dp
+
+    Column(modifier = modifier) {
+
+        // Zone barres + labels de valeur
+        Box(
+            modifier = Modifier.fillMaxWidth().weight(1f)
+        ) {
+            // ── Canvas : grille + barres ──────────────────────────────────────
+            Canvas(
+                modifier = Modifier.fillMaxSize()
+                    .padding(top = padTop, bottom = padBottom, start = padH, end = padH)
+                    .onSizeChanged { canvasSize = it }   // taille SANS les paddings
+            ) {
+                val barCount = bars.size
+                val totalW = size.width
+                val totalH = size.height
+                val slotW = totalW / barCount
+                val barW = slotW * 0.52f
+
+                // Grille horizontale
+                listOf(0.25f, 0.5f, 0.75f, 1f).forEach { fraction ->
+                    drawLine(
+                        color = ColorGrid,
+                        start = Offset(0f, totalH - totalH * fraction),
+                        end = Offset(totalW, totalH - totalH * fraction),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+
+                bars.forEachIndexed { i, bar ->
+                    val left = i * slotW + (slotW - barW) / 2f
+                    val barHeight = (bar.value / maxValue) * totalH * progress
+
+                    // Track semi-transparent
+                    drawRoundRect(
+                        color = bar.color.copy(alpha = 0.10f),
+                        topLeft = Offset(left, 0f),
+                        size = Size(barW, totalH),
+                        cornerRadius = CornerRadius(6.dp.toPx())
+                    )
+                    // Barre principale
+                    drawRoundRect(
+                        color = bar.color,
+                        topLeft = Offset(left, totalH - barHeight),
+                        size = Size(barW, barHeight),
+                        cornerRadius = CornerRadius(6.dp.toPx())
+                    )
+                }
+            }
+
+            // ── Overlay : labels de valeur (Text Compose pur) ─────────────────
+            if (canvasSize != IntSize.Zero && progress > 0f) {
+                with(density) {
+                    val canvasW = canvasSize.width.toDp()   // largeur canvas sans padding
+                    val canvasH = canvasSize.height.toDp()  // hauteur canvas sans padding
+
+                    bars.forEachIndexed { i, bar ->
+                        if (bar.value <= 0f) return@forEachIndexed
+
+                        val slotW = canvasW / bars.size
+                        val barFrac = (bar.value / maxValue) * progress
+                        val barH = canvasH * barFrac
+
+                        // Décalage horizontal : padding gauche + centre du slot
+                        val xOffset = padH + slotW * i
+
+                        // Décalage vertical depuis le haut du Box :
+                        //   padTop (espace label) + hauteur canvas - hauteur barre - petite marge
+                        val yOffset = (padTop + canvasH - barH - 18.dp).coerceAtLeast(0.dp)
+
+                        Box(
+                            modifier = Modifier.width(slotW)
+                                .padding(start = xOffset, top = yOffset),
+                            contentAlignment = Alignment.TopCenter
+                        ) {
+                            Text(
+                                text = bar.value.toInt().toString(),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Légende sous les barres ────────────────────────────────────────────
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = padH, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            bars.forEach { bar ->
+                LegendItem(color = bar.color, label = bar.label, value = null)
+            }
+        }
+    }
+}
+
+// ─── Légende partagée ─────────────────────────────────────────────────────────
+
+@Composable
+private fun LegendItem(color: Color, label: String, value: Int?) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(
+            modifier = Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(color)
+        )
+        Text(
+            text = if (value != null) "$label ($value)" else label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp
+            )
+        )
+    }
+}
+
+// ─── KPI list builder ─────────────────────────────────────────────────────────
+
+private fun buildKpiList(uiState: DashBoardUisState): List<StatCardData> {
+    val safeTotal = uiState.totalNaissance.coerceAtLeast(1)
+    val garconsPct = (uiState.hommeNaissance * 100) / safeTotal
+    val fillesPct = (uiState.femmeNaissance * 100) / safeTotal
+
+    return listOf(
+        StatCardData(
+            label = "Total naissances",
+            value = uiState.totalNaissance.toString(),
+            icon = Icons.Rounded.BabyChangingStation,
+            accentColor = ColorNaissance,
+            iconBg = ColorNaissanceBg,
+            subText = "${uiState.hommeNaissance} garçons · ${uiState.femmeNaissance} filles"
+        ),
+        StatCardData(
+            label = "Naissances garçons",
+            value = uiState.hommeNaissance.toString(),
+            icon = Icons.Rounded.Person,
+            accentColor = ColorNaissance,
+            iconBg = ColorNaissanceBg,
+            subText = "$garconsPct% du total"
+        ),
+        StatCardData(
+            label = "Naissances filles",
+            value = uiState.femmeNaissance.toString(),
+            icon = Icons.Rounded.Person,
+            accentColor = ColorFille,
+            iconBg = ColorFilleBg,
+            subText = "$fillesPct% du total"
+        ),
+        StatCardData(
+            label = "Total mariages",
+            value = uiState.totalMariage.toString(),
+            icon = Icons.Rounded.Favorite,
+            accentColor = ColorMariage,
+            iconBg = ColorMariageBg,
+            subText = if (uiState.totalMariage == 0) "Aucun enregistré" else null
+        ),
+        StatCardData(
+            label = "Total décès",
+            value = uiState.totalDeces.toString(),
+            icon = Icons.Rounded.PersonOff,
+            accentColor = ColorDeces,
+            iconBg = ColorDecesBg,
+            subText = "${uiState.hommeDeces} hommes · ${uiState.femmeDeces} femmes"
+        ),
+
+        )
+}
+
+
+@Composable
+private fun NaissanceTable(items: List<ActeNaissance>) {
+
+
+    val tableHeader = listOf(
+        "Nom",
+        "Post-Nom",
+        "Prenom",
+        "Date de naissance",
+        "Lieu de naissance",
+        "Père",
+        "Mère "
+    )
+
+
+    DataTable(
+        headers = tableHeader,
+        items = items,
+        columnCount = tableHeader.size,
+        onRowClick = {}
+    ) { columnIndex, _, item ->
+
+        val tableText = when (columnIndex) {
+            0 -> item.temoin1
+
+            else -> {}
+        }
+
+
+    }
+
+
+}
+
+// ─── Data classes ─────────────────────────────────────────────────────────────
+
 data class StatCardData(
     val label: String,
     val value: String,
     val accentColor: Color,
     val iconBg: Color,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val subText: String? = null
 )
+
+
+// ─── FILTER ENUMERATION ─────────────────────────────────────────────────────────────
+
+enum class PeriodFilter(label: String) {
+
+    SEMAINE("Semaine"),
+    MOIS("Mois"),
+    ANNEE("Année")
+
+}
+

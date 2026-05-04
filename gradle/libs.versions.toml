@@ -18,6 +18,10 @@ kotlin = "2.2.20"
 kotlinx-coroutines = "1.10.2"
 datastore = "1.2.1"
 
+room = "2.8.4"
+sqlite = "2.6.2"
+
+
 kotlinxDatetime = "0.7.1-0.6.x-compat"
 ksp = "2.2.0-2.0.2"
 koin-core = "4.1.0"
@@ -69,6 +73,10 @@ okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 androidx-dataStore = { module = "androidx.datastore:datastore", version.ref = "datastore" }
 androidx-dataStore-preferneces = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
@@ -78,4 +86,5 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+androidx-room = { id = "androidx.room", version.ref = "room" }
 jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

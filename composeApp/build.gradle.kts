@@ -9,7 +9,9 @@ plugins {
     alias(libs.plugins.composeHotReload)
     alias(libs.plugins.jetbrains.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
 }
+
 
 kotlin {
     androidTarget {
@@ -61,6 +63,8 @@ kotlin {
 
 
             implementation(libs.java.jwt)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite.bundled)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -77,6 +81,9 @@ kotlin {
     }
 }
 
+room {
+    schemaDirectory("$projectDir/schemas")
+}
 android {
     namespace = "org.megamind.rdc_etat_civil_app"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -102,10 +109,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
 }
+
+
 
 dependencies {
     debugImplementation(compose.uiTooling)
+    add("kspAndroid", libs.androidx.room.compiler)
+    add("kspJvm", libs.androidx.room.compiler)
+
+
 }
 
 compose.desktop {

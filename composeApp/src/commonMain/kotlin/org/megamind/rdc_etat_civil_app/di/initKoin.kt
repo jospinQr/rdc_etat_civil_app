@@ -8,6 +8,7 @@ fun initKoin(configuration: KoinAppDeclaration? = null) {
 
     startKoin {
         configuration?.invoke(this)
-        modules(mainModule, ktorModule)
+        modules(mainModule, ktorModule,databaseModule)
+
     }
 }

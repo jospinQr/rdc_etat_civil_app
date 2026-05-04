@@ -106,16 +106,12 @@ private fun AdminExpendedMainScreen(
 ) {
 
 
-//    val userName = JWT.decode(TokenManager.token).getClaim("sub").asString()
-//    val userRole = JWT.decode(TokenManager.token).getClaim("role").asString()
-
-
     Scaffold(bottomBar = {
         if (showBottomBar) AppStatusBar(
             userName = uiState.userName ?: "",
             userRole = uiState.userRole?.name ?: "",
             entiteId = uiState.idEntite?.toString(),
-            provinceId = uiState.idProvince?.toString(),
+            provinceId = "${uiState.idProvince} ${uiState.provinceName}",
             communeId = uiState.idCommune?.toString(),
         )
     }) { innerPadding ->
@@ -195,6 +191,14 @@ private fun AdminExpendedMainScreen(
                                     label = item.label,
                                     icon = item.icon,
                                     onItemClick = {
+
+                                        if (index == 1) {
+                                            navController.navigate(Destination.LOGIN.name) {
+                                                popUpTo(0) {
+                                                    inclusive = true
+                                                }
+                                            }
+                                        }
                                         navController.navigate(item.route) {
                                             popUpTo(navController.graph.findStartDestination().id) {
                                                 saveState = true

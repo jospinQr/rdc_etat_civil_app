@@ -8,9 +8,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.megamind.rdc_etat_civil_app.domain.model.Role
 import org.megamind.rdc_etat_civil_app.domain.use_case.GetCurrentUserInfoUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.province.GetProvinceByIdUseCase
 
 class MainViewModel(
-    private val getCurrentUserInfoUseCase: GetCurrentUserInfoUseCase
+    private val getCurrentUserInfoUseCase: GetCurrentUserInfoUseCase,
+    private val getProvinceByIdUseCase: GetProvinceByIdUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AdminMainUiState())
@@ -21,8 +23,10 @@ class MainViewModel(
     }
 
     private fun getUserInfo() {
+
         viewModelScope.launch {
             getCurrentUserInfoUseCase().collect { userInfo ->
+
                 _uiState.update {
                     it.copy(
                         userName = userInfo.userName,
@@ -32,10 +36,27 @@ class MainViewModel(
                         idCommune = userInfo.idCommune
                     )
                 }
+                print(userInfo)
+
+
+                launch {
+                    if (userInfo.idProvince != null) {
+                        getProvinceByIdUseCase(id = userInfo.idProvince).collect { province ->
+                            _uiState.update {
+                                it.copy(provinceName = province.designation)
+                            }
+                        }
+                    }
+                }
             }
         }
+
+
     }
 }
+
+
+
 
 data class AdminMainUiState(
     val userName: String? = null,
@@ -43,4 +64,5 @@ data class AdminMainUiState(
     val idProvince: Long? = null,
     val idEntite: Long? = null,
     val idCommune: Long? = null,
+    val provinceName: String? = null
 )

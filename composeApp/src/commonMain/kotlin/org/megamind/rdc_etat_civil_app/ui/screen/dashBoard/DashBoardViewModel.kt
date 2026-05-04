@@ -102,6 +102,14 @@ class DashBoardViewModel(
             )
         }
     }
+
+    fun onSelectedPeriodChange(periodeFilter: PeriodFilter){
+
+        _uiState.update {
+            it.copy(selectedPeriod = periodeFilter)
+        }
+
+    }
 }
 
 data class DashBoardUisState(
@@ -118,5 +126,6 @@ data class DashBoardUisState(
     val hommeDeces: Int = 0,
     val femmeDeces: Int = 0,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val selectedPeriod: PeriodFilter = PeriodFilter.ANNEE
 )

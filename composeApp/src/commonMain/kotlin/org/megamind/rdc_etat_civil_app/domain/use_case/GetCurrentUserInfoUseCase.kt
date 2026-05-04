@@ -29,15 +29,18 @@ class GetCurrentUserInfoUseCase(
         return runCatching {
             val payload = token.split(".").getOrNull(1) ?: return UserInfo()
             val decodedPayload = Base64.UrlSafe.decode(payload).decodeToString()
-            val jsonObject = Json.parseToJsonElement(decodedPayload) as? JsonObject ?: return UserInfo()
+            val jsonObject =
+                Json.parseToJsonElement(decodedPayload) as? JsonObject ?: return UserInfo()
 
             UserInfo(
                 userName = jsonObject.stringClaim("name"),
                 userRole = jsonObject.roleClaim("role"),
-                idProvince = jsonObject.longClaim("idProvince"),
-                idEntite = jsonObject.longClaim("idEntite"),
-                idCommune = jsonObject.longClaim("idCommune")
+                idProvince = jsonObject.longClaim("provinceId"),
+                idEntite = jsonObject.longClaim("entiteId"),
+                idCommune = jsonObject.longClaim("communeId")
             )
+
+
         }.getOrElse { UserInfo() }
     }
 }
