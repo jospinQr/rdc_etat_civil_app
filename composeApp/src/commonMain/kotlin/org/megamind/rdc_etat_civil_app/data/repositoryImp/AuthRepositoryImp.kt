@@ -16,7 +16,14 @@ class AuthRepositoryImp(private val authService: AuthService) : AuthRepository {
         return when (val result = authService.login(LoginRequest(userName, passWord))) {
 
             is Result.Success -> {
-                Result.Success(Token(result.data.token))
+                val token = result.data.token.trim()
+                if (token.isBlank()) {
+                    Result.Error(IllegalStateException("Token vide renvoye par l'API a la connexion"))
+                } else {
+                    println(token)
+                    Result.Success(Token(token))
+                }
+
             }
 
             is Result.Error -> {
@@ -36,9 +43,23 @@ class AuthRepositoryImp(private val authService: AuthService) : AuthRepository {
 
 
         return when (val result =
-            authService.register(RegisterRequest(username, password, role, provinceId, entiteId))) {
+            authService.register(
+                RegisterRequest(
+                    username = username,
+                    password = password,
+                    role = role,
+                    provinceId = provinceId,
+                    entiteId = entiteId,
+                    communeId = communeId
+                )
+            )) {
             is Result.Success -> {
-                Result.Success(Token(result.data.token))
+                val token = result.data.token.trim()
+                if (token.isBlank()) {
+                    Result.Error(IllegalStateException("Token vide renvoye par l'API a l'inscription"))
+                } else {
+                    Result.Success(Token(token))
+                }
             }
 
             is Result.Error -> {

@@ -8,13 +8,17 @@ import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginField
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginValidationException
-import org.megamind.rdc_etat_civil_app.domain.use_case.province.GetAllProvincesAndInsertIntoLocal
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetAllCommuneAndInsertLocallyUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetAllEntiteAndInsertLocallyUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.province.GetAllProvincesAndInsertIntoLocal
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
 class AuthViewModel(
     private val loginUseCase: LoginUseCase,
     private val dataStoreRepository: DataStoreRepository,
-    private val getAllProvinceAndInsertIntoLocalUSeCase: GetAllProvincesAndInsertIntoLocal
+    private val getAllProvinceAndInsertIntoLocalUSeCase: GetAllProvincesAndInsertIntoLocal,
+    private val getAllEntiteAndInsertLocallyUseCase: GetAllEntiteAndInsertLocallyUseCase,
+    private val getAllCommuneAndInsertLocallyUseCase: GetAllCommuneAndInsertLocallyUseCase
 ) :
     ViewModel() {
 
@@ -45,11 +49,13 @@ class AuthViewModel(
             when (val result = loginUseCase(_authUiState.value.name, _authUiState.value.password)) {
                 is Result.Success -> {
 
+
+                    dataStoreRepository.saveToken(result.data.key)
+                    getAllProvinceAndInsertIntoLocalUSeCase()
+                    getAllEntiteAndInsertLocallyUseCase()
+                    getAllCommuneAndInsertLocallyUseCase()
                     _authUiState.update { it.copy(isLoading = false, name = "", password = "") }
                     _autUiEvent.emit(AuthUiEvent.NavigateToMain)
-                    dataStoreRepository.saveToken(result.data.key)
-
-                    getAllProvinceAndInsertIntoLocalUSeCase()
 
                 }
 
@@ -118,7 +124,6 @@ data class AuthUiState(
     )
 
 sealed class AuthUiEvent() {
-
     object NavigateToMain : AuthUiEvent()
     data class DisplayErroMessage(val message: String) : AuthUiEvent()
 

@@ -3,8 +3,8 @@ package org.megamind.rdc_etat_civil_app.domain.model
 
 data class Commune(
     val id: Long = 0,
-    val designation: String = "",
-    val entite: Entite = Entite()
+    val designation: String ,
+    val entiteId: Long
 
 )
 

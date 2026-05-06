@@ -39,7 +39,8 @@ fun MainScreen(
     MainScreenContent(
         windowSizeClass = windowSizeClass,
         onLoginScreenVisibilityChange = onLoginScreenVisibilityChange,
-        uiState = uiState
+        uiState = uiState,
+        cleanToken = viewModel::clearToken
     )
 
 }
@@ -48,7 +49,8 @@ fun MainScreen(
 fun MainScreenContent(
     windowSizeClass: WindowSizeClass,
     onLoginScreenVisibilityChange: (Boolean) -> Unit,
-    uiState: AdminMainUiState
+    uiState: AdminMainUiState,
+    cleanToken: () -> Unit
 ) {
 
 
@@ -87,7 +89,8 @@ fun MainScreenContent(
         showBottomBar = showBottomBar,
         currentDestination = currentDestination,
         navController = navController,
-        uiState = uiState
+        uiState = uiState,
+        cleanToken = cleanToken
 
     )
 
@@ -102,7 +105,8 @@ private fun AdminExpendedMainScreen(
     showBottomBar: Boolean,
     currentDestination: NavDestination?,
     navController: NavHostController,
-    uiState: AdminMainUiState
+    uiState: AdminMainUiState,
+    cleanToken:()-> Unit
 ) {
 
 
@@ -110,9 +114,7 @@ private fun AdminExpendedMainScreen(
         if (showBottomBar) AppStatusBar(
             userName = uiState.userName ?: "",
             userRole = uiState.userRole?.name ?: "",
-            entiteId = uiState.idEntite?.toString(),
-            provinceId = "${uiState.idProvince} ${uiState.provinceName}",
-            communeId = uiState.idCommune?.toString(),
+            territoryBadge = uiState.territoryBadge,
         )
     }) { innerPadding ->
 
@@ -192,21 +194,27 @@ private fun AdminExpendedMainScreen(
                                     icon = item.icon,
                                     onItemClick = {
 
-                                        if (index == 1) {
+                                        if (isLogout) {
+
+                                            cleanToken()
                                             navController.navigate(Destination.LOGIN.name) {
                                                 popUpTo(0) {
                                                     inclusive = true
                                                 }
                                             }
-                                        }
-                                        navController.navigate(item.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
 
+                                        } else {
+
+
+                                            navController.navigate(item.route) {
+                                                popUpTo(navController.graph.findStartDestination().id) {
+                                                    saveState = true
+                                                }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+
+                                        }
                                     }
                                 )
                             }

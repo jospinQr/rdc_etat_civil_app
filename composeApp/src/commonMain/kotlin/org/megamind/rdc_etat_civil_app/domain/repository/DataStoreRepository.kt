@@ -5,4 +5,6 @@ import kotlinx.coroutines.flow.Flow
 interface DataStoreRepository {
     suspend fun saveToken(token: String)
     val Token: Flow<String?>
+
+    suspend fun clearToken()
 }

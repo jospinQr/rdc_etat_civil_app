@@ -1,13 +1,9 @@
 package org.megamind.rdc_etat_civil_app.domain.model
 
 
-
-
-
-
 data class Entite(
-    val id: Long=0,
-    val designation: String="",
-    val estVille: Boolean=false,
-    val province: Province= Province(),
+    val id: Long = 0,
+    val designation: String,
+    val estVille: Boolean = false,
+    val provinceId: Long,
 )

@@ -44,9 +44,7 @@ import kotlin.time.Duration.Companion.milliseconds
 fun AppStatusBar(
     userName: String = "admin",
     userRole: String = "ADMIN",
-    provinceId: String? = null,
-    entiteId: String? = null,
-    communeId: String? = null,
+    territoryBadge: String? = null,
     appVersion: String = "v1.0.0",
     modifier: Modifier = Modifier,
 ) {
@@ -95,16 +93,7 @@ fun AppStatusBar(
                 Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(11.dp))
                 StatusText(userName)
                 RoleBadge(userRole)
-                if (provinceId != null) {
-                    RoleBadge("Province: $provinceId")
-                }
-
-                if (entiteId != null) {
-                    RoleBadge("Entitite: $entiteId")
-                }
-                if (communeId != null) {
-                    RoleBadge("Commune: $communeId")
-                }
+                territoryBadge?.let { RoleBadge(it) }
 
 
                 VerticalDivider(modifier = Modifier.height(12.dp))

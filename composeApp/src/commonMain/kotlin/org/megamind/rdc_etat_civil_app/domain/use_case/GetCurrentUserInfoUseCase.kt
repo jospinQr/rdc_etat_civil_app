@@ -19,7 +19,9 @@ class GetCurrentUserInfoUseCase(
 ) {
 
     operator fun invoke(): Flow<UserInfo> {
+
         return dataStoreRepository.Token.map { token ->
+            println("kyee   :" + token)
             token?.let(::decodeUserInfoFromToken) ?: UserInfo()
         }
     }
@@ -28,9 +30,11 @@ class GetCurrentUserInfoUseCase(
     private fun decodeUserInfoFromToken(token: String): UserInfo {
         return runCatching {
             val payload = token.split(".").getOrNull(1) ?: return UserInfo()
-            val decodedPayload = Base64.UrlSafe.decode(payload).decodeToString()
+            val paddedPayload = payload.padEnd(payload.length + (4 - payload.length % 4) % 4, '=')
+            val decodedPayload = Base64.UrlSafe.decode(paddedPayload).decodeToString()
             val jsonObject =
                 Json.parseToJsonElement(decodedPayload) as? JsonObject ?: return UserInfo()
+
 
             UserInfo(
                 userName = jsonObject.stringClaim("name"),
@@ -58,7 +62,7 @@ private fun JsonObject.stringClaim(key: String): String? {
 }
 
 private fun JsonObject.roleClaim(key: String): Role? {
-    val roleName = this[key]?.jsonPrimitive?.contentOrNull ?: return null
+    val roleName = this[key]?.jsonPrimitive?.contentOrNull?.trim() ?: return null
     return runCatching { Role.valueOf(roleName.uppercase()) }.getOrNull()
 }
 

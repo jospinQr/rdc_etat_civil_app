@@ -8,6 +8,7 @@ import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
 import org.megamind.rdc_etat_civil_app.utilis.AppDataStore.dataStore
 
 class DataStoreRepositoryImp : DataStoreRepository {
+
     override suspend fun saveToken(token: String) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.TOKEN] = token
@@ -19,6 +20,12 @@ class DataStoreRepositoryImp : DataStoreRepository {
         .map { preferences ->
             preferences[PreferencesKeys.TOKEN]
         }
+
+    override suspend fun clearToken() {
+        dataStore.edit { preferences ->
+            preferences.clear()
+        }
+    }
 
 }
 

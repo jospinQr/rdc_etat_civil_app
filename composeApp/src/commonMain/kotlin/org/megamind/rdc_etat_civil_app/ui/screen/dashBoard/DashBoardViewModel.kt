@@ -73,13 +73,15 @@ class DashBoardViewModel(
             is Result.Success -> {
                 updateStats(result.data)
                 _uiState.update { it.copy(isLoading = false, errorMessage = null) }
+                println("${role}  ${idCommune} ${idProvince} ${idEntite} ")
             }
 
             is Result.Error -> {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = result.e?.message ?: "Erreur lors du chargement des statistiques."
+                        errorMessage = result.e?.message
+                            ?: "Erreur lors du chargement des statistiques."
                     )
                 }
             }
@@ -103,7 +105,7 @@ class DashBoardViewModel(
         }
     }
 
-    fun onSelectedPeriodChange(periodeFilter: PeriodFilter){
+    fun onSelectedPeriodChange(periodeFilter: PeriodFilter) {
 
         _uiState.update {
             it.copy(selectedPeriod = periodeFilter)

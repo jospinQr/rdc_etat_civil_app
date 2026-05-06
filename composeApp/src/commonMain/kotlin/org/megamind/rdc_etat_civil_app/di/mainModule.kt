@@ -17,8 +17,12 @@ import org.megamind.rdc_etat_civil_app.domain.repository.TerritoireRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.StatRepository
 import org.megamind.rdc_etat_civil_app.domain.use_case.GetCurrentUserInfoUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase
-import org.megamind.rdc_etat_civil_app.domain.use_case.province.GetProvinceByIdUseCase
-import org.megamind.rdc_etat_civil_app.domain.use_case.province.GetAllProvincesAndInsertIntoLocal
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetAllCommuneAndInsertLocallyUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetCommuneByIdFormLocal
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetAllEntiteAndInsertLocallyUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetEntiteByIdFromLocal
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.province.GetProvinceByIdUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.province.GetAllProvincesAndInsertIntoLocal
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindCommuneStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindEntiteStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindGlobalStatUseCase
@@ -42,7 +46,7 @@ val mainModule = module {
 
     single<StatRepository> { StatRespositoryImp(get()) }
     single<DataStoreRepository> { DataStoreRepositoryImp() }
-    single<TerritoireRepository> { TerritoireRepositoryImpl(get(),get()) }
+    single<TerritoireRepository> { TerritoireRepositoryImpl(get(), get()) }
 
 
     //useCases
@@ -54,10 +58,14 @@ val mainModule = module {
     single { FindCommuneStatUseCase(get()) }
     single { GetAllProvincesAndInsertIntoLocal(get()) }
     single { GetProvinceByIdUseCase(get()) }
+    single { GetAllEntiteAndInsertLocallyUseCase(get()) }
+    single { GetEntiteByIdFromLocal(get()) }
+    single { GetAllCommuneAndInsertLocallyUseCase(get()) }
+    single { GetCommuneByIdFormLocal(get()) }
 
     //viewModels
-    viewModel { AuthViewModel(get(), get(),get()) }
-    viewModel { MainViewModel(get(), get()) }
+    viewModel { AuthViewModel(get(), get(), get(), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(), get(), get()) }
     viewModel {
         DashBoardViewModel(get(), get(), get(), get(), get())
     }

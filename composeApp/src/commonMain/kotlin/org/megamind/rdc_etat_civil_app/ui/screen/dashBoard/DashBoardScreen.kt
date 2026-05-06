@@ -1,5 +1,6 @@
 package org.megamind.rdc_etat_civil_app.ui.screen.dashBoard
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -128,28 +129,33 @@ private fun DashBoardScreenContent(
             }
 
             else -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(innerPadding)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                ) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(
-                            text = "Tableau de bord",
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
-                        )
-                        FilterSegmentedButton(
-                            uiState = uiState,
-                            onSelectedPeriodChange = onSelectedPeriodChange
-                        )
-                    }
-                    SectionLabel(text = "Indicateurs clés", action = { })
-                    SectionKPIcard(uiState)
-                    SectionLabel("Visualisation")
-                    ChartsRow(uiState)
+               Crossfade(targetState = uiState) { target->
+                   Column(
+                       modifier = Modifier.fillMaxSize().padding(innerPadding)
+                           .verticalScroll(rememberScrollState())
+                           .padding(horizontal = 16.dp, vertical = 12.dp),
+                       verticalArrangement = Arrangement.spacedBy(20.dp)
+                   ) {
+                       Row(
+                           Modifier.fillMaxWidth(),
+                           horizontalArrangement = Arrangement.SpaceBetween
+                       ) {
+                           Text(
+                               text = "Tableau de bord",
+                               style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
+                           )
+                           FilterSegmentedButton(
+                               uiState = uiState,
+                               onSelectedPeriodChange = onSelectedPeriodChange
+                           )
+                       }
+                       SectionLabel(text = "Indicateurs clés", action = { })
+                       SectionKPIcard(uiState)
+                       SectionLabel("Visualisation")
+                       ChartsRow(uiState)
 
-                }
+                   }
+               }
             }
 
 
