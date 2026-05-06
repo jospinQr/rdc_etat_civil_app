@@ -73,7 +73,7 @@ class DashBoardViewModel(
             is Result.Success -> {
                 updateStats(result.data)
                 _uiState.update { it.copy(isLoading = false, errorMessage = null) }
-                println("${role}  ${idCommune} ${idProvince} ${idEntite} ")
+
             }
 
             is Result.Error -> {

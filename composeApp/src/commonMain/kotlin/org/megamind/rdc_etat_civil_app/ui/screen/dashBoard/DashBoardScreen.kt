@@ -1,4 +1,4 @@
-package org.megamind.rdc_etat_civil_app.ui.screen.dashBoard
+﻿package org.megamind.rdc_etat_civil_app.ui.screen.dashBoard
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -129,33 +129,35 @@ private fun DashBoardScreenContent(
             }
 
             else -> {
-               Crossfade(targetState = uiState) { target->
-                   Column(
-                       modifier = Modifier.fillMaxSize().padding(innerPadding)
-                           .verticalScroll(rememberScrollState())
-                           .padding(horizontal = 16.dp, vertical = 12.dp),
-                       verticalArrangement = Arrangement.spacedBy(20.dp)
-                   ) {
-                       Row(
-                           Modifier.fillMaxWidth(),
-                           horizontalArrangement = Arrangement.SpaceBetween
-                       ) {
-                           Text(
-                               text = "Tableau de bord",
-                               style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
-                           )
-                           FilterSegmentedButton(
-                               uiState = uiState,
-                               onSelectedPeriodChange = onSelectedPeriodChange
-                           )
-                       }
-                       SectionLabel(text = "Indicateurs clés", action = { })
-                       SectionKPIcard(uiState)
-                       SectionLabel("Visualisation")
-                       ChartsRow(uiState)
+                Crossfade(targetState = uiState) { target ->
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(innerPadding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Tableau de bord",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
+                            )
+                            FilterSegmentedButton(
+                                uiState = uiState,
+                                onSelectedPeriodChange = onSelectedPeriodChange
+                            )
+                        }
+                        SectionLabel(text = "Indicateurs clés", action = { })
+                        SectionKPIcard(uiState)
+                        SectionLabel("Visualisation")
+                        ChartsRow(uiState)
+                        SectionLabel("Derniers enregistrement")
 
-                   }
-               }
+
+                    }
+                }
             }
 
 
@@ -169,8 +171,8 @@ private fun DashBoardScreenContent(
 private fun SectionLabel(text: String, action: @Composable () -> Unit? = {}) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
-            text = text, style = MaterialTheme.typography.labelMedium.copy(
-                color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 0.05.em
+            text = text, style = MaterialTheme.typography.bodySmall.copy(
+                color = Color.Gray,
             )
         )
 
@@ -355,18 +357,33 @@ private fun StatCard(data: StatCardData, modifier: Modifier = Modifier) {
 @Composable
 private fun ChartsRow(uiState: DashBoardUisState) {
     Row(
-        modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        ChartCard(modifier = Modifier.weight(1f), title = "Répartition naissances") {
-            DonutChart(
-                slices = listOf(
-                    DonutSlice("Garçons", uiState.hommeNaissance.toFloat(), ColorNaissance),
-                    DonutSlice("Filles", uiState.femmeNaissance.toFloat(), ColorFille)
-                ),
-                total = uiState.totalNaissance,
-                centerLabel = "Total",
-                modifier = Modifier.fillMaxWidth().height(200.dp)
-            )
+        ChartCard(modifier = Modifier.weight(1f), title = "Répartition naissances et décès") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DonutChart(
+                    slices = listOf(
+                        DonutSlice("Garçons", uiState.hommeNaissance.toFloat(), ColorNaissance),
+                        DonutSlice("Filles", uiState.femmeNaissance.toFloat(), ColorFille)
+                    ),
+                    total = uiState.totalNaissance,
+                    centerLabel = "Naissances",
+                    modifier = Modifier.weight(1f).height(200.dp)
+                )
+                DonutChart(
+                    slices = listOf(
+                        DonutSlice("Hommes", uiState.hommeDeces.toFloat(), ColorDeces),
+                        DonutSlice("Femmes", uiState.femmeDeces.toFloat(), ColorFille)
+                    ),
+                    total = uiState.totalDeces,
+                    centerLabel = "Décès",
+                    modifier = Modifier.weight(1f).height(200.dp)
+                )
+            }
         }
 
         ChartCard(modifier = Modifier.weight(1f), title = "Synthèse événements") {
@@ -375,7 +392,8 @@ private fun ChartsRow(uiState: DashBoardUisState) {
                     BarData("Naissances", uiState.totalNaissance.toFloat(), ColorNaissance),
                     BarData("Mariages", uiState.totalMariage.toFloat(), ColorMariage),
                     BarData("Décès", uiState.totalDeces.toFloat(), ColorDeces)
-                ), modifier = Modifier.fillMaxWidth().height(200.dp)
+                ),
+                modifier = Modifier.fillMaxWidth().height(200.dp)
             )
         }
     }

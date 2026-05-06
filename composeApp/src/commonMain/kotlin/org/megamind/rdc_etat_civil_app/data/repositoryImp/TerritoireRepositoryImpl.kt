@@ -20,7 +20,6 @@ class TerritoireRepositoryImpl(
 
     override suspend fun getAllProvinceFromServer(): Result<List<Province>> {
 
-
         return when (val result = service.getAllProvince()) {
 
             is Result.Error -> {
@@ -40,6 +39,7 @@ class TerritoireRepositoryImpl(
         dao.getProvinceById(id).map { it?.toDomain() }
 
     override suspend fun getAllEntiteFromServer(): Result<List<Entite>> {
+
         return when (val result = service.getAllEntite()) {
 
             is Result.Error -> {
@@ -59,6 +59,8 @@ class TerritoireRepositoryImpl(
 
 
     override suspend fun getAllCommuneFromServer(): Result<List<Commune>> {
+
+
         return when (val result = service.getAllCommune()) {
 
             is Result.Error -> {

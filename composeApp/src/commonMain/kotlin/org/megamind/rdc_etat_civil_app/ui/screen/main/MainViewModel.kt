@@ -73,7 +73,7 @@ class MainViewModel(
 
 
                             getEntiteByIdFromLocal(id = entiteId).collect { entite ->
-                                println("Entite id = $entiteId   prov = $")
+
                                 _uiState.update {
                                     it.copy(
                                         territoryBadge = entite?.designation?.let { name ->

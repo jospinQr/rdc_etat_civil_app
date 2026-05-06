@@ -11,7 +11,7 @@ actual object AppDataStore {
 
     actual fun createDataStore(): DataStore<Preferences> {
         return createDataStore(producePath = {
-            val dir = File(System.getProperty("user.home"), ".rdc_etat_civil_app")
+            val dir = File(System.getProperty("user.home"), ".rdc_etat_civil")
             dir.mkdirs() // créer le dossier si inexistant
             File(dir, dataStoreFileName).absolutePath
         })
