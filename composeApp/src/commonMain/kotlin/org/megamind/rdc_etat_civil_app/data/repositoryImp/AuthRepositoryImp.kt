@@ -4,7 +4,7 @@ import org.megamind.rdc_etat_civil_app.data.remote.service.AuthService
 import org.megamind.rdc_etat_civil_app.data.service.dto.LoginRequest
 import org.megamind.rdc_etat_civil_app.data.service.dto.RegisterRequest
 import org.megamind.rdc_etat_civil_app.domain.model.Role
-import org.megamind.rdc_etat_civil_app.domain.model.Token
+import org.megamind.rdc_etat_civil_app.domain.model.utils.Token
 import org.megamind.rdc_etat_civil_app.domain.repository.AuthRepository
 import org.megamind.rdc_etat_civil_app.utilis.Result
 

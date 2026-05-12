@@ -28,10 +28,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.rounded.BabyChangingStation
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PersonOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -68,10 +71,10 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
-import kotlinx.io.Segment
 import org.koin.compose.viewmodel.koinViewModel
-import org.megamind.rdc_etat_civil_app.domain.model.ActeNaissance
+import org.megamind.rdc_etat_civil_app.domain.model.utils.DernierActe
 import org.megamind.rdc_etat_civil_app.ui.component.DataTable
+import org.megamind.rdc_etat_civil_app.utilis.openFile
 
 // ─── Palette sémantique ───────────────────────────────────────────────────────
 
@@ -91,12 +94,27 @@ private val ColorGrid = Color(0x1A888888)
 fun DashBoardScreen(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
+    onOpenExcelReport: (ExcelReportPayload) -> Unit = { payload ->
+        openFile(
+            fileName = payload.fileName,
+            bytes = payload.bytes,
+            mimeType = payload.mimeType
+        )
+    },
     viewModel: DashBoardViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.pendingReport) {
+        uiState.pendingReport?.let {
+            onOpenExcelReport(it)
+            viewModel.onPendingReportConsumed()
+        }
+    }
     DashBoardScreenContent(
         uiState = uiState,
-        onSelectedPeriodChange = viewModel::onSelectedPeriodChange
+        onSelectedPeriodChange = viewModel::onSelectedPeriodChange,
+        onReportClick = viewModel::onReportClick
     )
 }
 
@@ -105,7 +123,8 @@ fun DashBoardScreen(
 @Composable
 private fun DashBoardScreenContent(
     uiState: DashBoardUisState,
-    onSelectedPeriodChange: (PeriodFilter) -> Unit = {}
+    onSelectedPeriodChange: (PeriodFilter) -> Unit = {},
+    onReportClick: (String) -> Unit = {}
 ) {
     Scaffold { innerPadding ->
 
@@ -132,7 +151,7 @@ private fun DashBoardScreenContent(
                 Crossfade(targetState = uiState) { target ->
                     Column(
                         modifier = Modifier.fillMaxSize().padding(innerPadding)
-                            .verticalScroll(rememberScrollState())
+//                            .verticalScroll(rememberScrollState())
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
@@ -153,7 +172,25 @@ private fun DashBoardScreenContent(
                         SectionKPIcard(uiState)
                         SectionLabel("Visualisation")
                         ChartsRow(uiState)
-                        SectionLabel("Derniers enregistrement")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            SectionLabel("Derniers enregistrement", modifier = Modifier.weight(1f))
+                            SectionLabel("Rapports", modifier = Modifier.weight(1f))
+                        }
+                        Row {
+                            SectionLastRecord(
+                                uiState,
+                                modifier = Modifier.fillMaxWidth().weight(1f)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            SectionRapport(
+                                uiState,
+                                onReportClick = onReportClick,
+                                modifier = Modifier.fillMaxWidth().weight(1f)
+                            )
+                        }
 
 
                     }
@@ -168,8 +205,12 @@ private fun DashBoardScreenContent(
 // ─── Section label ────────────────────────────────────────────────────────────
 
 @Composable
-private fun SectionLabel(text: String, action: @Composable () -> Unit? = {}) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+private fun SectionLabel(
+    text: String,
+    action: @Composable () -> Unit? = {},
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
             text = text, style = MaterialTheme.typography.bodySmall.copy(
                 color = Color.Gray,
@@ -534,7 +575,82 @@ private fun DonutChart(
         }
     }
 }
+//// ─── Last records section─────────
 
+
+@Composable
+private fun SectionLastRecord(uiState: DashBoardUisState, modifier: Modifier = Modifier) {
+    val marriageRecords = uiState.lastRecords
+
+
+    val tableHeader = listOf(
+        "Nom ",
+        "Postnom  ",
+        "Prénom  ",
+        "Date événement",
+        "Type"
+    )
+
+    Box(contentAlignment = Alignment.Center, modifier = modifier) {
+        when {
+            uiState.isLastREcordLoading -> CircularProgressIndicator()
+            uiState.lastRecError != null -> Text(uiState.lastRecError)
+            else -> {
+                DataTable(
+                    modifier = modifier,
+                    headers = tableHeader,
+                    items = marriageRecords,
+                    columnCount = tableHeader.size
+                ) { columnIndex, _, item ->
+                    val tableText = when (columnIndex) {
+                        0 -> item.nomPersonne
+                        1 -> item.postnom.orEmpty()
+                        2 -> item.prenom.orEmpty()
+                        3 -> item.dateEvenement.toString()
+                        4 -> item.typeActe
+                        else -> ""
+                    }
+                    Text(
+                        text = tableText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (!item.typeActe.contains(
+                                "DECES",
+                                ignoreCase = true
+                            )
+                        ) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+
+    }
+}
+
+@Composable
+private fun SectionRapport(
+    uisState: DashBoardUisState,
+    onReportClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+
+
+        FlowRow(modifier, maxItemsInEachRow = 3, horizontalArrangement = Arrangement.Center) {
+            rapports.forEach { item ->
+                ReportListItem(
+                    report = item,
+                    onPrint = { onReportClick(item.id) },
+                    modifier = Modifier.weight(1f)
+                )
+
+            }
+        }
+
+    }
+
+
+}
 // ─── Bar Chart — labels de valeur en Text Compose, sans nativeCanvas ─────────
 
 private data class BarData(val label: String, val value: Float, val color: Color)
@@ -690,6 +806,7 @@ private fun LegendItem(color: Color, label: String, value: Int?) {
     }
 }
 
+
 // ─── KPI list builder ─────────────────────────────────────────────────────────
 
 private fun buildKpiList(uiState: DashBoardUisState): List<StatCardData> {
@@ -743,40 +860,6 @@ private fun buildKpiList(uiState: DashBoardUisState): List<StatCardData> {
 }
 
 
-@Composable
-private fun NaissanceTable(items: List<ActeNaissance>) {
-
-
-    val tableHeader = listOf(
-        "Nom",
-        "Post-Nom",
-        "Prenom",
-        "Date de naissance",
-        "Lieu de naissance",
-        "Père",
-        "Mère "
-    )
-
-
-    DataTable(
-        headers = tableHeader,
-        items = items,
-        columnCount = tableHeader.size,
-        onRowClick = {}
-    ) { columnIndex, _, item ->
-
-        val tableText = when (columnIndex) {
-            0 -> item.temoin1
-
-            else -> {}
-        }
-
-
-    }
-
-
-}
-
 // ─── Data classes ─────────────────────────────────────────────────────────────
 
 data class StatCardData(
@@ -799,3 +882,11 @@ enum class PeriodFilter(label: String) {
 
 }
 
+//RAPPORT
+val rapports = listOf(
+
+    ReportItem("1", name = "Registre des naissances", "Naissance .excel", color = ColorNaissance),
+    ReportItem("2", name = "Registre des mariages", "Mariages .excel", color = ColorMariage),
+    ReportItem("3", name = "Registre des décès", "Décès .excel", color = ColorDeces),
+    ReportItem("4", name = "Registre   Global", "Naissance .excel", color = ColorNaissance),
+)

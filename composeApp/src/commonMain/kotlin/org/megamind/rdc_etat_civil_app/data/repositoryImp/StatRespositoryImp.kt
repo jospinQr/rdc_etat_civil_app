@@ -3,6 +3,7 @@ package org.megamind.rdc_etat_civil_app.data.repositoryImp
 import org.megamind.rdc_etat_civil_app.data.remote.dto.stat.toDomain
 import org.megamind.rdc_etat_civil_app.data.remote.service.StatService
 import org.megamind.rdc_etat_civil_app.domain.model.StatistiqueGen
+import org.megamind.rdc_etat_civil_app.domain.model.utils.DernierActe
 import org.megamind.rdc_etat_civil_app.domain.repository.StatRepository
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
@@ -43,6 +44,15 @@ class StatRespositoryImp(private val service: StatService) : StatRepository {
                 Result.Error(result.e)
             }
         }
+    }
+
+    override suspend fun findLastRecord(): Result<List<DernierActe>> {
+        return when (val result = service.getLastRecords()) {
+            is Result.Success -> Result.Success(result.data.map { it.toDomain() })
+            is Result.Error -> Result.Error(result.e)
+        }
+
+
     }
 
 

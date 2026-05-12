@@ -30,6 +30,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -191,9 +192,9 @@ fun LoginScreenContent(
 
     }
 
-    if (uiState.isLoading) {
-        LoadinDialog()
-    }
+//    if (uiState.isLoading) {
+//        LoadinDialog()
+//    }
     ErrorDialog(
         showDialog = uiState.showErrorDialog,
         onDismissRequest = onErrorDialogDismiss,
@@ -275,7 +276,15 @@ private fun LoginCard(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(modifier = Modifier.fillMaxWidth(.5f), onClick = onLogin) {
-                    Text(text = "Login", color = MaterialTheme.colorScheme.onPrimary)
+
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    } else {
+                        Text(text = "Login", color = MaterialTheme.colorScheme.onPrimary)
+                    }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
 

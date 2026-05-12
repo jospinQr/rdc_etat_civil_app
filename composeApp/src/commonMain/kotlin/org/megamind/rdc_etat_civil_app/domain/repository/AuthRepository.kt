@@ -1,7 +1,7 @@
 package org.megamind.rdc_etat_civil_app.domain.repository
 
 import org.megamind.rdc_etat_civil_app.domain.model.Role
-import org.megamind.rdc_etat_civil_app.domain.model.Token
+import org.megamind.rdc_etat_civil_app.domain.model.utils.Token
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
 

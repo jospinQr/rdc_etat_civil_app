@@ -3,6 +3,7 @@ package org.megamind.rdc_etat_civil_app.data.remote.service
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.*
+import org.megamind.rdc_etat_civil_app.data.remote.dto.stat.DashboardDernierActeDto
 import org.megamind.rdc_etat_civil_app.data.remote.dto.stat.StatistiqueResponseDto
 import org.megamind.rdc_etat_civil_app.data.service.safeApiCall
 import org.megamind.rdc_etat_civil_app.utilis.Result
@@ -42,4 +43,8 @@ class StatService(private val httpClient: HttpClient) {
     }
 
 
+    suspend fun getLastRecords(): Result<List<DashboardDernierActeDto>> =
+        safeApiCall<List<DashboardDernierActeDto>> {
+            httpClient.get("statistiques/dashboard/derniers-actes?limit=10")
+        }
 }

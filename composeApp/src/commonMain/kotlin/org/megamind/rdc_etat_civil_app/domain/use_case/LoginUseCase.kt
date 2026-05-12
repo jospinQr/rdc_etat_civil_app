@@ -1,6 +1,6 @@
 package org.megamind.rdc_etat_civil_app.domain.use_case
 
-import org.megamind.rdc_etat_civil_app.domain.model.Token
+import org.megamind.rdc_etat_civil_app.domain.model.utils.Token
 import org.megamind.rdc_etat_civil_app.domain.repository.AuthRepository
 import org.megamind.rdc_etat_civil_app.utilis.Result
 

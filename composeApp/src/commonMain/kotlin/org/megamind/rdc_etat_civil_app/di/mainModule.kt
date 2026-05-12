@@ -5,18 +5,25 @@ import androidx.datastore.preferences.core.Preferences
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.megamind.rdc_etat_civil_app.data.remote.service.AuthService
+import org.megamind.rdc_etat_civil_app.data.remote.service.ExcelReportService
 import org.megamind.rdc_etat_civil_app.data.remote.service.StatService
 import org.megamind.rdc_etat_civil_app.data.remote.service.TerritoireService
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.AuthRepositoryImp
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.DataStoreRepositoryImp
+import org.megamind.rdc_etat_civil_app.data.repositoryImp.ExcelReportRepositoryImp
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.TerritoireRepositoryImpl
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.StatRespositoryImp
 import org.megamind.rdc_etat_civil_app.domain.repository.AuthRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
+import org.megamind.rdc_etat_civil_app.domain.repository.ExcelReportRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.TerritoireRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.StatRepository
 import org.megamind.rdc_etat_civil_app.domain.use_case.GetCurrentUserInfoUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateDecesReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateGlobalReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateMariageReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateNaissanceReportUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetAllCommuneAndInsertLocallyUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetCommuneByIdFormLocal
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetAllEntiteAndInsertLocallyUseCase
@@ -27,6 +34,7 @@ import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindCommuneStatUseCa
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindEntiteStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindGlobalStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindProvinceStatUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.stat.GetLastRecordsUseCase
 import org.megamind.rdc_etat_civil_app.ui.screen.auth.AuthViewModel
 import org.megamind.rdc_etat_civil_app.ui.screen.dashBoard.DashBoardViewModel
 import org.megamind.rdc_etat_civil_app.ui.screen.main.MainViewModel
@@ -39,6 +47,7 @@ val mainModule = module {
     single { AuthService(get()) }
     single { StatService(get()) }
     single { TerritoireService(get()) }
+    single { ExcelReportService(get()) }
 
 
     //Repo
@@ -47,6 +56,7 @@ val mainModule = module {
     single<StatRepository> { StatRespositoryImp(get()) }
     single<DataStoreRepository> { DataStoreRepositoryImp() }
     single<TerritoireRepository> { TerritoireRepositoryImpl(get(), get()) }
+    single<ExcelReportRepository> { ExcelReportRepositoryImp(get()) }
 
 
     //useCases
@@ -62,12 +72,17 @@ val mainModule = module {
     single { GetEntiteByIdFromLocal(get()) }
     single { GetAllCommuneAndInsertLocallyUseCase(get()) }
     single { GetCommuneByIdFormLocal(get()) }
+    single {  GetLastRecordsUseCase(get()) }
+    single { GenerateNaissanceReportUseCase(get()) }
+    single { GenerateMariageReportUseCase(get()) }
+    single { GenerateDecesReportUseCase(get()) }
+    single { GenerateGlobalReportUseCase(get()) }
 
     //viewModels
     viewModel { AuthViewModel(get(), get(), get(), get(), get()) }
     viewModel { MainViewModel(get(), get(), get(), get(), get()) }
     viewModel {
-        DashBoardViewModel(get(), get(), get(), get(), get())
+        DashBoardViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
 
     //dataStore

@@ -8,11 +8,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.megamind.rdc_etat_civil_app.domain.model.Role
 import org.megamind.rdc_etat_civil_app.domain.model.StatistiqueGen
+import org.megamind.rdc_etat_civil_app.domain.model.utils.DernierActe
 import org.megamind.rdc_etat_civil_app.domain.use_case.GetCurrentUserInfoUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateDecesReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateGlobalReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateMariageReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateNaissanceReportUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindCommuneStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindEntiteStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindGlobalStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindProvinceStatUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.stat.GetLastRecordsUseCase
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
 class DashBoardViewModel(
@@ -20,7 +26,12 @@ class DashBoardViewModel(
     private val findProvinceStatUseCase: FindProvinceStatUseCase,
     private val findEntiteStatUseCase: FindEntiteStatUseCase,
     private val findCommuneStatUseCase: FindCommuneStatUseCase,
-    private val getCurrentUserInfoUseCase: GetCurrentUserInfoUseCase
+    private val getCurrentUserInfoUseCase: GetCurrentUserInfoUseCase,
+    private val getLastRecordsUseCase: GetLastRecordsUseCase,
+    private val generateNaissanceReportUseCase: GenerateNaissanceReportUseCase,
+    private val generateMariageReportUseCase: GenerateMariageReportUseCase,
+    private val generateDecesReportUseCase: GenerateDecesReportUseCase,
+    private val generateGlobalReportUseCase: GenerateGlobalReportUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashBoardUisState())
@@ -29,6 +40,7 @@ class DashBoardViewModel(
 
     init {
         getUserInfo()
+        loadLastRecord()
     }
 
     private fun getUserInfo() {
@@ -55,10 +67,7 @@ class DashBoardViewModel(
     }
 
     private suspend fun loadStatsByRole(
-        role: Role?,
-        idProvince: Long?,
-        idEntite: Long?,
-        idCommune: Long?
+        role: Role?, idProvince: Long?, idEntite: Long?, idCommune: Long?
     ) {
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
@@ -87,7 +96,32 @@ class DashBoardViewModel(
             }
         }
 
+    }
 
+    private fun loadLastRecord() {
+
+        _uiState.update { it.copy(isLastREcordLoading = true) }
+        println("Commnecement")
+        viewModelScope.launch {
+            when (val result = getLastRecordsUseCase()) {
+                is Result.Error -> _uiState.update {
+
+                    it.copy(
+                        lastRecError = result.e?.message, isLastREcordLoading = false
+                    )
+                }
+
+                is Result.Success -> _uiState.update {
+
+                    it.copy(
+                        lastRecError = null, lastRecords = result.data, isLastREcordLoading = false
+                    )
+
+                }
+            }
+
+
+        }
     }
 
     private fun updateStats(statistiqueGen: StatistiqueGen) {
@@ -112,7 +146,74 @@ class DashBoardViewModel(
         }
 
     }
+
+    fun onReportClick(reportId: String) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    downloadingReportId = reportId,
+                    reportError = null
+                )
+            }
+
+            val result = when (reportId) {
+                "1" -> generateNaissanceReportUseCase()
+                "2" -> generateMariageReportUseCase()
+                "3" -> generateDecesReportUseCase()
+                "4" -> generateGlobalReportUseCase()
+                else -> {
+                    _uiState.update {
+                        it.copy(
+                            downloadingReportId = null,
+                            reportError = "Rapport non pris en charge."
+                        )
+                    }
+                    return@launch
+                }
+            }
+
+            when (result) {
+                is Result.Success -> {
+                    val fileName = when (reportId) {
+                        "1" -> "registre_naissances.xlsx"
+                        "2" -> "registre_mariages.xlsx"
+                        "3" -> "registre_deces.xlsx"
+                        "4" -> "registre_global.xlsx"
+                        else -> "rapport.xlsx"
+                    }
+                    _uiState.update {
+                        it.copy(
+                            downloadingReportId = null,
+                            reportError = null,
+                            pendingReport = ExcelReportPayload(
+                                fileName = fileName,
+                                bytes = result.data,
+                                mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                            )
+                        )
+                    }
+                }
+
+                is Result.Error -> _uiState.update {
+                    it.copy(
+                        downloadingReportId = null,
+                        reportError = result.e?.message ?: "Erreur pendant le téléchargement du rapport."
+                    )
+                }
+            }
+        }
+    }
+
+    fun onPendingReportConsumed() {
+        _uiState.update { it.copy(pendingReport = null) }
+    }
 }
+
+data class ExcelReportPayload(
+    val fileName: String,
+    val bytes: ByteArray,
+    val mimeType: String
+)
 
 data class DashBoardUisState(
     val userName: String? = null,
@@ -129,5 +230,12 @@ data class DashBoardUisState(
     val femmeDeces: Int = 0,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val selectedPeriod: PeriodFilter = PeriodFilter.ANNEE
+    val selectedPeriod: PeriodFilter = PeriodFilter.ANNEE,
+    val isLastREcordLoading: Boolean = false,
+    val lastRecords: List<DernierActe> = emptyList(),
+    val lastRecError: String? = null,
+    val downloadingReportId: String? = null,
+    val reportError: String? = null,
+    val pendingReport: ExcelReportPayload? = null
+
 )
