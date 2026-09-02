@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 import org.megamind.rdc_etat_civil_app.domain.model.Commune
 
 @Entity(tableName = "communes")
-data class CommuneEntite(
+data class CommuneEntity(
 
     @PrimaryKey
     val id: Long,
@@ -14,11 +14,11 @@ data class CommuneEntite(
 )
 
 
-fun Commune.toEntity(): CommuneEntite = CommuneEntite(
+fun Commune.toEntity(): CommuneEntity = CommuneEntity(
 
     id = id,
     designation = designation,
     entiteId = entiteId
 )
 
-fun CommuneEntite.toDomain(): Commune = Commune(id = id, designation = designation, entiteId = entiteId)
+fun CommuneEntity.toDomain(): Commune = Commune(id = id, designation = designation, entiteId = entiteId)

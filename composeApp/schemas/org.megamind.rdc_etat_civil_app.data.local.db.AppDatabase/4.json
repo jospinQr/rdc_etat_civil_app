@@ -1,0 +1,440 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "df2d901351d64da612172db0e16347e7",
+    "entities": [
+      {
+        "tableName": "provinces",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `designation` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "designation",
+            "columnName": "designation",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "entites",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `designation` TEXT NOT NULL, `estVille` INTEGER NOT NULL, `provinceId` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "designation",
+            "columnName": "designation",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estVille",
+            "columnName": "estVille",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "provinceId",
+            "columnName": "provinceId",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "communes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `designation` TEXT NOT NULL, `entiteId` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "designation",
+            "columnName": "designation",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entiteId",
+            "columnName": "entiteId",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "personnes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `nom` TEXT NOT NULL, `postnom` TEXT NOT NULL, `prenom` TEXT, `sexe` TEXT NOT NULL, `lieuNaiss` TEXT, `dateNaissance` TEXT, `heureNaissance` TEXT, `profession` TEXT, `nationalite` TEXT, `communeChefferie` TEXT, `quartierGroup` TEXT, `avenueVillage` TEXT, `celluleLocalite` TEXT, `telephone` TEXT, `email` TEXT, `pereId` INTEGER, `mereId` INTEGER, `statut` TEXT NOT NULL, `situationMatrimoniale` TEXT NOT NULL, `age` INTEGER, `isSynced` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nom",
+            "columnName": "nom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "postnom",
+            "columnName": "postnom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "prenom",
+            "columnName": "prenom",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sexe",
+            "columnName": "sexe",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lieuNaiss",
+            "columnName": "lieuNaiss",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "dateNaissance",
+            "columnName": "dateNaissance",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "heureNaissance",
+            "columnName": "heureNaissance",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "profession",
+            "columnName": "profession",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nationalite",
+            "columnName": "nationalite",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "communeChefferie",
+            "columnName": "communeChefferie",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "quartierGroup",
+            "columnName": "quartierGroup",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "avenueVillage",
+            "columnName": "avenueVillage",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "celluleLocalite",
+            "columnName": "celluleLocalite",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "telephone",
+            "columnName": "telephone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pereId",
+            "columnName": "pereId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "mereId",
+            "columnName": "mereId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "statut",
+            "columnName": "statut",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "situationMatrimoniale",
+            "columnName": "situationMatrimoniale",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "age",
+            "columnName": "age",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "isSynced",
+            "columnName": "isSynced",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "etablissements_sante",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `nom` TEXT NOT NULL, `typeEtablissement` TEXT NOT NULL, `communeId` INTEGER NOT NULL, `adresse` TEXT, `isSynced` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nom",
+            "columnName": "nom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "typeEtablissement",
+            "columnName": "typeEtablissement",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "communeId",
+            "columnName": "communeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "adresse",
+            "columnName": "adresse",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isSynced",
+            "columnName": "isSynced",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "certificats_naissance",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `enfantId` INTEGER NOT NULL, `pereId` INTEGER, `mereId` INTEGER, `naissanceDomicile` INTEGER NOT NULL, `etablissementSanteId` INTEGER, `lieuNaissanceDomicile` TEXT, `sageFemme` TEXT, `nomMedecin` TEXT, `poids` REAL, `dateDelivrance` TEXT NOT NULL, `isSynced` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`enfantId`) REFERENCES `personnes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`pereId`) REFERENCES `personnes`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`mereId`) REFERENCES `personnes`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`etablissementSanteId`) REFERENCES `etablissements_sante`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "enfantId",
+            "columnName": "enfantId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pereId",
+            "columnName": "pereId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "mereId",
+            "columnName": "mereId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "naissanceDomicile",
+            "columnName": "naissanceDomicile",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "etablissementSanteId",
+            "columnName": "etablissementSanteId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lieuNaissanceDomicile",
+            "columnName": "lieuNaissanceDomicile",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sageFemme",
+            "columnName": "sageFemme",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nomMedecin",
+            "columnName": "nomMedecin",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "poids",
+            "columnName": "poids",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "dateDelivrance",
+            "columnName": "dateDelivrance",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isSynced",
+            "columnName": "isSynced",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_certificats_naissance_enfantId",
+            "unique": false,
+            "columnNames": [
+              "enfantId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_certificats_naissance_enfantId` ON `${TABLE_NAME}` (`enfantId`)"
+          },
+          {
+            "name": "index_certificats_naissance_pereId",
+            "unique": false,
+            "columnNames": [
+              "pereId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_certificats_naissance_pereId` ON `${TABLE_NAME}` (`pereId`)"
+          },
+          {
+            "name": "index_certificats_naissance_mereId",
+            "unique": false,
+            "columnNames": [
+              "mereId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_certificats_naissance_mereId` ON `${TABLE_NAME}` (`mereId`)"
+          },
+          {
+            "name": "index_certificats_naissance_etablissementSanteId",
+            "unique": false,
+            "columnNames": [
+              "etablissementSanteId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_certificats_naissance_etablissementSanteId` ON `${TABLE_NAME}` (`etablissementSanteId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "personnes",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "enfantId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "personnes",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "pereId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "personnes",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "mereId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "etablissements_sante",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "etablissementSanteId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'df2d901351d64da612172db0e16347e7')"
+    ]
+  }
+}

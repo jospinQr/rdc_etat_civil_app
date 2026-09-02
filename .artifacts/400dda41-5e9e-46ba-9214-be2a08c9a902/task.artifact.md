@@ -1,0 +1,4 @@
+- [ ] Créer `CertificatNaissanceDao.kt` avec support Paging 3, CRUD et Recherche
+- [ ] Mettre à jour `AppDatabase.kt` pour inclure le nouveau DAO
+- [ ] Mettre à jour `rommModule.kt` pour enregistrer le DAO dans Koin
+- [ ] Vérifier la compilation

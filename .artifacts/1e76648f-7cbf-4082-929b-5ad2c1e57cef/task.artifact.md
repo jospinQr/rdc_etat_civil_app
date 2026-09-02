@@ -1,0 +1,5 @@
+- [ ] Create `NaissanceViewModel.kt` with `NaissanceUiState` and `NaissanceUiEvent`
+- [ ] Implement CRUD and Paging logic in `NaissanceViewModel`
+- [ ] Register `NaissanceViewModel` in `mainModule.kt`
+- [ ] Verify compilation
+- [ ] Update walkthrough

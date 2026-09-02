@@ -1,0 +1,5 @@
+- [x] Créer `PersonneDao.kt` avec CRUD et support Sync
+- [x] Créer `EtablissementSanteDao.kt` avec CRUD et support Sync
+- [x] Modifier `CertificatNaissanceDao.kt` pour supprimer les méthodes redondantes
+- [x] Mettre à jour `AppDatabase.kt` pour inclure les nouveaux DAOs
+- [x] Vérifier la compilation

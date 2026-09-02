@@ -5,7 +5,7 @@ import java.time.LocalDate
 
 data class ActeNaissance(
 
-
+    val id: Long = 0L,
     val numeroActe: String,
     val enfantId: Long,
     val communeId: Long,

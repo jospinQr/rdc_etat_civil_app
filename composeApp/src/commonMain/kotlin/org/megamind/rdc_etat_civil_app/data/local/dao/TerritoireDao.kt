@@ -5,7 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
-import org.megamind.rdc_etat_civil_app.data.local.entity.CommuneEntite
+import org.megamind.rdc_etat_civil_app.data.local.entity.CommuneEntity
 import org.megamind.rdc_etat_civil_app.data.local.entity.EntiteEntity
 import org.megamind.rdc_etat_civil_app.data.local.entity.ProvinceEntity
 
@@ -35,10 +35,10 @@ interface TerritoireDao {
 
     //commune
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveCommune(entites: List<CommuneEntite>)
+    suspend fun saveCommune(entites: List<CommuneEntity>)
 
     @Query("SELECT * FROM communes WHERE id=:id ")
-    fun getCommuneByid(id: Long): Flow<CommuneEntite?>
+    fun getCommuneByid(id: Long): Flow<CommuneEntity?>
     @Query("SELECT COUNT(*) FROM communes")
     suspend fun countCommunes(): Int
 

@@ -20,6 +20,7 @@ import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindGlobalStatUseCas
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindProvinceStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.GetLastRecordsUseCase
 import org.megamind.rdc_etat_civil_app.utilis.Result
+import org.megamind.rdc_etat_civil_app.utilis.openFile
 
 class DashBoardViewModel(
     private val findGlobalStatUseCase: FindGlobalStatUseCase,
@@ -181,16 +182,27 @@ class DashBoardViewModel(
                         "4" -> "registre_global.xlsx"
                         else -> "rapport.xlsx"
                     }
-                    _uiState.update {
-                        it.copy(
-                            downloadingReportId = null,
-                            reportError = null,
-                            pendingReport = ExcelReportPayload(
-                                fileName = fileName,
-                                bytes = result.data,
-                                mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                            )
+                    when (
+                        val openResult = openFile(
+                            fileName = fileName,
+                            bytes = result.data,
+                            mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                         )
+                    ) {
+                        is Result.Success -> _uiState.update {
+                            it.copy(
+                                downloadingReportId = null,
+                                reportError = null
+                            )
+                        }
+
+                        is Result.Error -> _uiState.update {
+                            it.copy(
+                                downloadingReportId = null,
+                                reportError = openResult.e?.message
+                                    ?: "Fichier telecharge, mais impossible de l'ouvrir."
+                            )
+                        }
                     }
                 }
 
@@ -203,17 +215,7 @@ class DashBoardViewModel(
             }
         }
     }
-
-    fun onPendingReportConsumed() {
-        _uiState.update { it.copy(pendingReport = null) }
-    }
 }
-
-data class ExcelReportPayload(
-    val fileName: String,
-    val bytes: ByteArray,
-    val mimeType: String
-)
 
 data class DashBoardUisState(
     val userName: String? = null,
@@ -235,7 +237,6 @@ data class DashBoardUisState(
     val lastRecords: List<DernierActe> = emptyList(),
     val lastRecError: String? = null,
     val downloadingReportId: String? = null,
-    val reportError: String? = null,
-    val pendingReport: ExcelReportPayload? = null
+    val reportError: String? = null
 
 )

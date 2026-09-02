@@ -1,10 +1,7 @@
 package org.megamind.rdc_etat_civil_app.ui.screen.dashBoard
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -21,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +48,8 @@ data class ReportItem(
 fun ReportListItem(
     report: ReportItem,
     onPrint: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -70,6 +69,7 @@ fun ReportListItem(
             .background(backgroundColor)
             .hoverable(interactionSource)
             .clickable(
+                enabled = !isLoading,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onPrint
@@ -104,21 +104,35 @@ fun ReportListItem(
             )
         }
 
-        // Bouton impression — visible au hover ou si sélectionné
-
-        IconButton(
-            onClick = onPrint,
-            modifier = Modifier.size(28.dp)
+        val actionSize = 28.dp
+        val progressSize = 16.dp
+        val progressStroke = 2.dp
+        Box(
+            modifier = Modifier.size(actionSize),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Outlined.Print,
-                contentDescription = "Imprimer ${report.name}",
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(progressSize),
+                    strokeWidth = progressStroke,
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            } else {
+                IconButton(
+                    onClick = onPrint,
+                    modifier = Modifier.size(actionSize)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Print,
+                        contentDescription = "Imprimer ${report.name}",
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
         }
     }
 
 }
-
 

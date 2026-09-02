@@ -64,7 +64,15 @@ kotlin {
 
             implementation(libs.java.jwt)
             implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.room.paging)
             implementation(libs.androidx.sqlite.bundled)
+
+            // Core Paging 3 Multiplatform APIs (Pager, PagingSource)
+            implementation(libs.androidx.paging.common) // Or latest stable
+
+            // Compose Multiplatform Paging Integration (collectAsLazyPagingItems)
+            implementation(libs.androidx.paging.compose)
+
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

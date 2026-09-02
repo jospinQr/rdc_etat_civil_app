@@ -74,7 +74,6 @@ import androidx.window.core.layout.WindowSizeClass
 import org.koin.compose.viewmodel.koinViewModel
 import org.megamind.rdc_etat_civil_app.domain.model.utils.DernierActe
 import org.megamind.rdc_etat_civil_app.ui.component.DataTable
-import org.megamind.rdc_etat_civil_app.utilis.openFile
 
 // ─── Palette sémantique ───────────────────────────────────────────────────────
 
@@ -94,23 +93,10 @@ private val ColorGrid = Color(0x1A888888)
 fun DashBoardScreen(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
-    onOpenExcelReport: (ExcelReportPayload) -> Unit = { payload ->
-        openFile(
-            fileName = payload.fileName,
-            bytes = payload.bytes,
-            mimeType = payload.mimeType
-        )
-    },
     viewModel: DashBoardViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(uiState.pendingReport) {
-        uiState.pendingReport?.let {
-            onOpenExcelReport(it)
-            viewModel.onPendingReportConsumed()
-        }
-    }
     DashBoardScreenContent(
         uiState = uiState,
         onSelectedPeriodChange = viewModel::onSelectedPeriodChange,
@@ -148,68 +134,72 @@ private fun DashBoardScreenContent(
             }
 
             else -> {
-                Crossfade(targetState = uiState) { target ->
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(innerPadding)
+
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding)
 //                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(20.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "Tableau de bord",
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
-                            )
-                            FilterSegmentedButton(
-                                uiState = uiState,
-                                onSelectedPeriodChange = onSelectedPeriodChange
-                            )
-                        }
-                        SectionLabel(text = "Indicateurs clés", action = { })
-                        SectionKPIcard(uiState)
-                        SectionLabel("Visualisation")
-                        ChartsRow(uiState)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            SectionLabel("Derniers enregistrement", modifier = Modifier.weight(1f))
-                            SectionLabel("Rapports", modifier = Modifier.weight(1f))
-                        }
-                        Row {
-                            SectionLastRecord(
-                                uiState,
-                                modifier = Modifier.fillMaxWidth().weight(1f)
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            SectionRapport(
-                                uiState,
-                                onReportClick = onReportClick,
-                                modifier = Modifier.fillMaxWidth().weight(1f)
-                            )
-                        }
-
-
+                        Text(
+                            text = "Tableau de bord",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium)
+                        )
+                        FilterSegmentedButton(
+                            uiState = uiState,
+                            onSelectedPeriodChange = onSelectedPeriodChange
+                        )
                     }
+                    SectionLabel(text = "Indicateurs clés", action = { })
+                    SectionKPIcard(uiState)
+                    SectionLabel(text = "Visualisation")
+                    ChartsRow(uiState)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        SectionLabel(
+                            text = "Derniers enregistrement",
+                            modifier = Modifier.weight(1f)
+                        )
+                        SectionLabel(text = "Rapports", modifier = Modifier.weight(1f))
+                    }
+                    Row {
+                        SectionLastRecord(
+                            uiState,
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        SectionRapport(
+                            uiState,
+                            onReportClick = onReportClick,
+                            modifier = Modifier.fillMaxWidth().weight(1f)
+                        )
+                    }
+
+
                 }
             }
-
-
         }
+
+
     }
 }
+
 
 // ─── Section label ────────────────────────────────────────────────────────────
 
 @Composable
 private fun SectionLabel(
+    modifier: Modifier = Modifier,
     text: String,
     action: @Composable () -> Unit? = {},
-    modifier: Modifier = Modifier
-) {
+
+    ) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
             text = text, style = MaterialTheme.typography.bodySmall.copy(
@@ -597,7 +587,7 @@ private fun SectionLastRecord(uiState: DashBoardUisState, modifier: Modifier = M
             uiState.lastRecError != null -> Text(uiState.lastRecError)
             else -> {
                 DataTable(
-                    modifier = modifier,
+                    modifier = Modifier.fillMaxSize(),
                     headers = tableHeader,
                     items = marriageRecords,
                     columnCount = tableHeader.size
@@ -641,7 +631,8 @@ private fun SectionRapport(
                 ReportListItem(
                     report = item,
                     onPrint = { onReportClick(item.id) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    isLoading = uisState.downloadingReportId == item.id
                 )
 
             }

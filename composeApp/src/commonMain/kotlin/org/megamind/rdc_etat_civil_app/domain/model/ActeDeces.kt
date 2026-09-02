@@ -1,4 +1,4 @@
-package org.megamind.rdc_etat_civil.deces
+package org.megamind.rdc_etat_civil_app.domain.model
 
 
 import java.time.LocalDate

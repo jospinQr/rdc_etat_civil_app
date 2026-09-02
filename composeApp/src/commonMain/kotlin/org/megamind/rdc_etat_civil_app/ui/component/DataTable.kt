@@ -55,9 +55,11 @@ fun <T> DataTable(
         border = BorderStroke(1.dp, borderColor)
     ) {
         Box(
-            modifier = Modifier.horizontalScroll(horizontalScrollState)
+            modifier = Modifier
+                .fillMaxSize()
+                .horizontalScroll(horizontalScrollState)
         ) {
-            Column {
+            Column(modifier = Modifier.fillMaxSize()) {
                 Row(Modifier.background(headerBackgroundColor)) {
                     headers.forEachIndexed { columnIndex, header ->
                         TableCellDynamicWidth(
@@ -72,7 +74,10 @@ fun <T> DataTable(
                     }
                 }
 
-                LazyColumn(state = verticalLazyListState) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f, fill = true),
+                    state = verticalLazyListState
+                ) {
                     itemsIndexed(items) { rowIndex, item ->
                         val rowModifier = if (onRowClick != null) {
                             Modifier.clickable { onRowClick(item) }
