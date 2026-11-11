@@ -59,6 +59,10 @@
             "key": "numeroActe",
             "value": "AN-2026-0001",
             "type": "string"
+        },
+        {
+            "key": "utilisateurId",
+            "value": "1"
         }
     ],
     "auth": {
@@ -102,7 +106,7 @@
                             "mode": "raw",
                             "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\",\n  \"role\": \"ADMIN\"\n}\n"
                         },
-                        "description": "Crée un utilisateur. Règles: CD requiert provinceId, CB requiert entiteId, OEC et AGENT_RECUPERATION requièrent communeId, ETABLISSEMENT requiert etablissementSanteId. Les parents territoriaux sont déduits automatiquement côté backend."
+                        "description": "Réservé à un ADMIN connecté (jeton {{token}}), sauf pour le tout premier compte du système, qui doit être ADMIN et peut être créé sans authentification. Renvoie le jeton du compte créé. Pour administrer les comptes, préférer « Utilisateurs (ADMIN) > Créer ». Crée un utilisateur. Règles: CD requiert provinceId, CB requiert entiteId, OEC et AGENT_RECUPERATION requièrent communeId, ETABLISSEMENT requiert etablissementSanteId. Les parents territoriaux sont déduits automatiquement côté backend."
                     }
                 },
                 {
@@ -128,7 +132,8 @@
                         "body": {
                             "mode": "raw",
                             "raw": "{\n  \"username\": \"cd_province\",\n  \"password\": \"cd123\",\n  \"role\": \"CD\",\n  \"provinceId\": {{provinceId}}\n}\n"
-                        }
+                        },
+                        "description": "Réservé à un ADMIN connecté (jeton {{token}}), sauf pour le tout premier compte du système, qui doit être ADMIN et peut être créé sans authentification. Renvoie le jeton du compte créé. Pour administrer les comptes, préférer « Utilisateurs (ADMIN) > Créer ». "
                     }
                 },
                 {
@@ -154,7 +159,8 @@
                         "body": {
                             "mode": "raw",
                             "raw": "{\n  \"username\": \"cb_entite\",\n  \"password\": \"cb123\",\n  \"role\": \"CB\",\n  \"entiteId\": {{entiteId}}\n}\n"
-                        }
+                        },
+                        "description": "Réservé à un ADMIN connecté (jeton {{token}}), sauf pour le tout premier compte du système, qui doit être ADMIN et peut être créé sans authentification. Renvoie le jeton du compte créé. Pour administrer les comptes, préférer « Utilisateurs (ADMIN) > Créer ». "
                     }
                 },
                 {
@@ -180,7 +186,8 @@
                         "body": {
                             "mode": "raw",
                             "raw": "{\n  \"username\": \"oec_commune\",\n  \"password\": \"oec123\",\n  \"role\": \"OEC\",\n  \"communeId\": {{communeId}}\n}\n"
-                        }
+                        },
+                        "description": "Réservé à un ADMIN connecté (jeton {{token}}), sauf pour le tout premier compte du système, qui doit être ADMIN et peut être créé sans authentification. Renvoie le jeton du compte créé. Pour administrer les comptes, préférer « Utilisateurs (ADMIN) > Créer ». "
                     }
                 },
                 {
@@ -206,7 +213,8 @@
                         "body": {
                             "mode": "raw",
                             "raw": "{\n  \"username\": \"etablissement_user\",\n  \"password\": \"etab123\",\n  \"role\": \"ETABLISSEMENT\",\n  \"etablissementSanteId\": {{etablissementSanteId}}\n}\n"
-                        }
+                        },
+                        "description": "Réservé à un ADMIN connecté (jeton {{token}}), sauf pour le tout premier compte du système, qui doit être ADMIN et peut être créé sans authentification. Renvoie le jeton du compte créé. Pour administrer les comptes, préférer « Utilisateurs (ADMIN) > Créer ». "
                     }
                 },
                 {
@@ -232,7 +240,8 @@
                         "body": {
                             "mode": "raw",
                             "raw": "{\n  \"username\": \"agent_recuperation\",\n  \"password\": \"agent123\",\n  \"role\": \"AGENT_RECUPERATION\",\n  \"communeId\": {{communeId}}\n}\n"
-                        }
+                        },
+                        "description": "Réservé à un ADMIN connecté (jeton {{token}}), sauf pour le tout premier compte du système, qui doit être ADMIN et peut être créé sans authentification. Renvoie le jeton du compte créé. Pour administrer les comptes, préférer « Utilisateurs (ADMIN) > Créer ». "
                     }
                 },
                 {
@@ -288,15 +297,445 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{baseUrl}}/auth/me",
+                            "raw": "{{baseUrl}}/utilisateurs/moi",
                             "host": [
                                 "{{baseUrl}}"
                             ],
                             "path": [
-                                "auth",
-                                "me"
+                                "utilisateurs",
+                                "moi"
                             ]
+                        },
+                        "description": "Profil de l'utilisateur connecté (tout rôle) : rôle, état et rattachement territorial avec les noms. Remplace l'ancien /auth/me, qui n'existe pas. Voir aussi le dossier « Utilisateurs (ADMIN) »."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Utilisateurs (ADMIN)",
+            "description": "Gestion des comptes, réservée à l'ADMIN (sauf « Mon profil »). Se connecter d'abord avec un compte ADMIN (Auth > Login).",
+            "item": [
+                {
+                    "name": "Mon profil",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs/moi",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs",
+                                "moi"
+                            ]
+                        },
+                        "description": "Profil de l'utilisateur connecté (tout rôle) : rôle, état et rattachement territorial avec les noms (province, entité, commune, établissement)."
+                    }
+                },
+                {
+                    "name": "Lister les utilisateurs",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs?page=0&size=20",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs"
+                            ],
+                            "query": [
+                                {
+                                    "key": "role",
+                                    "value": "OEC",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "actif",
+                                    "value": "true",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "recherche",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "0"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "20"
+                                }
+                            ]
+                        },
+                        "description": "ADMIN. Liste paginée triée par nom (PaginatedResponse). Filtres facultatifs : role, actif, recherche (sur le nom d'utilisateur). size entre 1 et 100."
+                    }
+                },
+                {
+                    "name": "Obtenir un utilisateur",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs/{{utilisateurId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs",
+                                "{{utilisateurId}}"
+                            ]
+                        },
+                        "description": "ADMIN. Détail d'un compte (404 si introuvable)."
+                    }
+                },
+                {
+                    "name": "Créer (ADMIN)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs"
+                            ]
+                        },
+                        "description": "Rattachement attendu : CD -> provinceId, CB -> entiteId, OEC et AGENT_RECUPERATION -> communeId, ETABLISSEMENT -> etablissementSanteId, ADMIN -> aucun. Les niveaux supérieurs sont déduits. Définit {{utilisateurId}}. Réponse 201 sans mot de passe ; 400 si nom déjà pris, rattachement manquant/incohérent ou mot de passe < 6 caractères.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"admin_exemple\",\n  \"password\": \"secret123\",\n  \"role\": \"ADMIN\"\n}\n"
                         }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "try {",
+                                    "  const json = pm.response.json();",
+                                    "  if (json && json.id) {",
+                                    "    pm.collectionVariables.set('utilisateurId', json.id);",
+                                    "  }",
+                                    "} catch (e) {}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Créer (CD)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs"
+                            ]
+                        },
+                        "description": "Rattachement attendu : CD -> provinceId, CB -> entiteId, OEC et AGENT_RECUPERATION -> communeId, ETABLISSEMENT -> etablissementSanteId, ADMIN -> aucun. Les niveaux supérieurs sont déduits. Définit {{utilisateurId}}. Réponse 201 sans mot de passe ; 400 si nom déjà pris, rattachement manquant/incohérent ou mot de passe < 6 caractères.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"cd_exemple\",\n  \"password\": \"secret123\",\n  \"role\": \"CD\",\n  \"provinceId\": {{provinceId}}\n}\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "try {",
+                                    "  const json = pm.response.json();",
+                                    "  if (json && json.id) {",
+                                    "    pm.collectionVariables.set('utilisateurId', json.id);",
+                                    "  }",
+                                    "} catch (e) {}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Créer (CB)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs"
+                            ]
+                        },
+                        "description": "Rattachement attendu : CD -> provinceId, CB -> entiteId, OEC et AGENT_RECUPERATION -> communeId, ETABLISSEMENT -> etablissementSanteId, ADMIN -> aucun. Les niveaux supérieurs sont déduits. Définit {{utilisateurId}}. Réponse 201 sans mot de passe ; 400 si nom déjà pris, rattachement manquant/incohérent ou mot de passe < 6 caractères.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"cb_exemple\",\n  \"password\": \"secret123\",\n  \"role\": \"CB\",\n  \"entiteId\": {{entiteId}}\n}\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "try {",
+                                    "  const json = pm.response.json();",
+                                    "  if (json && json.id) {",
+                                    "    pm.collectionVariables.set('utilisateurId', json.id);",
+                                    "  }",
+                                    "} catch (e) {}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Créer (OEC)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs"
+                            ]
+                        },
+                        "description": "Rattachement attendu : CD -> provinceId, CB -> entiteId, OEC et AGENT_RECUPERATION -> communeId, ETABLISSEMENT -> etablissementSanteId, ADMIN -> aucun. Les niveaux supérieurs sont déduits. Définit {{utilisateurId}}. Réponse 201 sans mot de passe ; 400 si nom déjà pris, rattachement manquant/incohérent ou mot de passe < 6 caractères.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"oec_exemple\",\n  \"password\": \"secret123\",\n  \"role\": \"OEC\",\n  \"communeId\": {{communeId}}\n}\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "try {",
+                                    "  const json = pm.response.json();",
+                                    "  if (json && json.id) {",
+                                    "    pm.collectionVariables.set('utilisateurId', json.id);",
+                                    "  }",
+                                    "} catch (e) {}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Créer (ETABLISSEMENT)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs"
+                            ]
+                        },
+                        "description": "Rattachement attendu : CD -> provinceId, CB -> entiteId, OEC et AGENT_RECUPERATION -> communeId, ETABLISSEMENT -> etablissementSanteId, ADMIN -> aucun. Les niveaux supérieurs sont déduits. Définit {{utilisateurId}}. Réponse 201 sans mot de passe ; 400 si nom déjà pris, rattachement manquant/incohérent ou mot de passe < 6 caractères.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"etablissement_exemple\",\n  \"password\": \"secret123\",\n  \"role\": \"ETABLISSEMENT\",\n  \"etablissementSanteId\": {{etablissementSanteId}}\n}\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "try {",
+                                    "  const json = pm.response.json();",
+                                    "  if (json && json.id) {",
+                                    "    pm.collectionVariables.set('utilisateurId', json.id);",
+                                    "  }",
+                                    "} catch (e) {}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Créer (AGENT_RECUPERATION)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs"
+                            ]
+                        },
+                        "description": "Rattachement attendu : CD -> provinceId, CB -> entiteId, OEC et AGENT_RECUPERATION -> communeId, ETABLISSEMENT -> etablissementSanteId, ADMIN -> aucun. Les niveaux supérieurs sont déduits. Définit {{utilisateurId}}. Réponse 201 sans mot de passe ; 400 si nom déjà pris, rattachement manquant/incohérent ou mot de passe < 6 caractères.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"agent_recuperation_exemple\",\n  \"password\": \"secret123\",\n  \"role\": \"AGENT_RECUPERATION\",\n  \"communeId\": {{communeId}}\n}\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "try {",
+                                    "  const json = pm.response.json();",
+                                    "  if (json && json.id) {",
+                                    "    pm.collectionVariables.set('utilisateurId', json.id);",
+                                    "  }",
+                                    "} catch (e) {}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Modifier / réaffecter",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs/{{utilisateurId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs",
+                                "{{utilisateurId}}"
+                            ]
+                        },
+                        "description": "ADMIN. Redéfinit le rôle et le rattachement (mêmes règles que la création) ; username facultatif. Prend effet dès la requête suivante de l'utilisateur, sans reconnexion. Refusé (400) : changer son propre rôle, retirer le rôle du dernier ADMIN actif.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"username\": \"oec_reaffecte\",\n  \"role\": \"OEC\",\n  \"communeId\": {{communeId}}\n}\n"
+                        }
+                    }
+                },
+                {
+                    "name": "Réinitialiser le mot de passe",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs/{{utilisateurId}}/mot-de-passe",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs",
+                                "{{utilisateurId}}",
+                                "mot-de-passe"
+                            ]
+                        },
+                        "description": "ADMIN. Nouveau mot de passe d'au moins 6 caractères.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nouveauMotDePasse\": \"nouveau123\"\n}\n"
+                        }
+                    }
+                },
+                {
+                    "name": "Désactiver",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs/{{utilisateurId}}/desactiver",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs",
+                                "{{utilisateurId}}",
+                                "desactiver"
+                            ]
+                        },
+                        "description": "ADMIN. Pas de suppression de compte (traçabilité des actes). Un compte désactivé ne peut plus se connecter (403) et son jeton en cours est rejeté immédiatement. Refusé (400) pour son propre compte et le dernier ADMIN actif."
+                    }
+                },
+                {
+                    "name": "Activer",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/utilisateurs/{{utilisateurId}}/activer",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "utilisateurs",
+                                "{{utilisateurId}}",
+                                "activer"
+                            ]
+                        },
+                        "description": "ADMIN. Réactive un compte désactivé."
                     }
                 }
             ]
