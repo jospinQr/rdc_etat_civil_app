@@ -17,3 +17,32 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+### Cache Gradle local ###
+.gradle-local/
+
+### Artefacts de build Android / JVM ###
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+output-metadata.json
+
+### Signature et secrets (ne jamais suivre) ###
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+google-services.json
+
+### Journaux et crashs JVM ###
+*.log
+hs_err_pid*
+replay_pid*
+
+### Systèmes ###
+Thumbs.db
