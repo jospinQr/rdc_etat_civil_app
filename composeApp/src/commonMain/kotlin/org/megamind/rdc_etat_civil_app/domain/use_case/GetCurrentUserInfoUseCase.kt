@@ -21,7 +21,6 @@ class GetCurrentUserInfoUseCase(
     operator fun invoke(): Flow<UserInfo> {
 
         return dataStoreRepository.Token.map { token ->
-            println("kyee   :" + token)
             token?.let(::decodeUserInfoFromToken) ?: UserInfo()
         }
     }
@@ -41,7 +40,9 @@ class GetCurrentUserInfoUseCase(
                 userRole = jsonObject.roleClaim("role"),
                 idProvince = jsonObject.longClaim("provinceId"),
                 idEntite = jsonObject.longClaim("entiteId"),
-                idCommune = jsonObject.longClaim("communeId")
+                idCommune = jsonObject.longClaim("communeId"),
+                etablissementSanteId = jsonObject.longClaim("etablissementSanteId")
+                    ?: jsonObject.longClaim("etablissementId")
             )
 
 
@@ -54,7 +55,8 @@ data class UserInfo(
     val userRole: Role? = null,
     val idProvince: Long? = null,
     val idEntite: Long? = null,
-    val idCommune: Long? = null
+    val idCommune: Long? = null,
+    val etablissementSanteId: Long? = null
 )
 
 private fun JsonObject.stringClaim(key: String): String? {

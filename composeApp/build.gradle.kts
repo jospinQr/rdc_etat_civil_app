@@ -72,6 +72,7 @@ kotlin {
 
             // Compose Multiplatform Paging Integration (collectAsLazyPagingItems)
             implementation(libs.androidx.paging.compose)
+            implementation(libs.kermit)
 
         }
         commonTest.dependencies {

@@ -10,7 +10,7 @@ data class EtablissementSanteResponse(
     val id: Long = 0,
     val nom: String,
     val typeEtablissement: TypeEtablissement,
-    val communeId: Long,
+    val communeId: Long? = null,
     val adresse: String? = null
 )
 
@@ -23,10 +23,10 @@ fun EtablissementSante.toResponse(): EtablissementSanteResponse = EtablissementS
     adresse = adresse
 )
 
-fun EtablissementSanteResponse.toDomain(): EtablissementSante = EtablissementSante(
+fun EtablissementSanteResponse.toDomain(communeIdFallback: Long? = null): EtablissementSante = EtablissementSante(
     id = id,
     nom = nom,
     typeEtablissement = typeEtablissement,
-    communeId = communeId,
+    communeId = communeId ?: communeIdFallback ?: 0L,
     adresse = adresse
 )

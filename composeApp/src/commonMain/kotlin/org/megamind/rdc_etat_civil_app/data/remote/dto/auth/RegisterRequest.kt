@@ -10,5 +10,6 @@ data class RegisterRequest(
     val role: Role,
     val provinceId: Long? = null,
     val entiteId: Long? = null,
-    val communeId: Long? = null
+    val communeId: Long? = null,
+    val etablissementSanteId: Long? = null
 )

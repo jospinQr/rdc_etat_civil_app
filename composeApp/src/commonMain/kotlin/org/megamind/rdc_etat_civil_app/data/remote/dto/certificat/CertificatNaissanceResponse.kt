@@ -10,6 +10,7 @@ import org.megamind.rdc_etat_civil_app.data.remote.dto.toDomain
 import org.megamind.rdc_etat_civil_app.data.remote.dto.toResponse
 import org.megamind.rdc_etat_civil_app.data.remote.kserializer.LocalDateSerializer
 import org.megamind.rdc_etat_civil_app.domain.model.CertificatNaissance
+import org.megamind.rdc_etat_civil_app.domain.model.EtablissementSante
 
 @Serializable
 data class CertificatNaissanceResponse(
@@ -37,11 +38,14 @@ fun CertificatNaissance.toResponse(): CertificatNaissanceResponse = CertificatNa
     dateDelivrance = dateDelivrance
 )
 
-fun CertificatNaissanceResponse.toDomain(): CertificatNaissance = CertificatNaissance(
+fun CertificatNaissanceResponse.toDomain(
+    etablissementSanteFallback: EtablissementSante? = null
+): CertificatNaissance = CertificatNaissance(
     id = id,
     enfant = enfant.toDomain(),
     naissanceDomicile = naissanceDomicile,
-    etablissementSante = etablissementSante?.toDomain(),
+    etablissementSante = etablissementSante?.toDomain(etablissementSanteFallback?.communeId)
+        ?: etablissementSanteFallback?.takeIf { !naissanceDomicile },
     lieuNaissanceDomicile = lieuNaissanceDomicile,
     sageFemme = sageFemme,
     nomMedecin = nomMedecin,

@@ -20,21 +20,21 @@ class CertificatNaissanceRepositoryImpl(
     override suspend fun createCertificatNaissance(certificat: CertificatNaissance): Result<CertificatNaissance> {
         return when (val result = service.createCertificatNaissance(certificat.toCompletRequest())) {
             is Result.Error -> Result.Error(result.e)
-            is Result.Success -> Result.Success(result.data.toDomain())
+            is Result.Success -> Result.Success(result.data.toDomain(certificat.etablissementSante))
         }
     }
 
     override suspend fun createSimple(certificat: CertificatNaissance): Result<CertificatNaissance> {
         return when (val result = service.createSimple(certificat.toRequest())) {
             is Result.Error -> Result.Error(result.e)
-            is Result.Success -> Result.Success(result.data.toDomain())
+            is Result.Success -> Result.Success(result.data.toDomain(certificat.etablissementSante))
         }
     }
 
     override suspend fun update(id: Long, certificat: CertificatNaissance): Result<CertificatNaissance> {
         return when (val result = service.update(id, certificat.toRequest())) {
             is Result.Error -> Result.Error(result.e)
-            is Result.Success -> Result.Success(result.data.toDomain())
+            is Result.Success -> Result.Success(result.data.toDomain(certificat.etablissementSante))
         }
     }
 

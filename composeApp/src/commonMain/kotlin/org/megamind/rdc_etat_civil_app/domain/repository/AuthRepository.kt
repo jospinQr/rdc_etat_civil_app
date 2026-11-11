@@ -15,7 +15,8 @@ interface AuthRepository {
         role: Role,
         provinceId: Long? = null,
         entiteId: Long? = null,
-        communeId: Long? = null
+        communeId: Long? = null,
+        etablissementSanteId: Long? = null
     ): Result<Token>
 
 

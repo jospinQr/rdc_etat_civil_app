@@ -1,22 +1,48 @@
 package org.megamind.rdc_etat_civil_app.ui.screen.naissance
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -25,6 +51,14 @@ import androidx.paging.compose.itemKey
 import androidx.window.core.layout.WindowSizeClass
 import org.koin.compose.viewmodel.koinViewModel
 import org.megamind.rdc_etat_civil_app.domain.model.CertificatNaissance
+import org.megamind.rdc_etat_civil_app.ui.component.AppDatePickerField
+import org.megamind.rdc_etat_civil_app.ui.component.AppFormTextField
+import org.megamind.rdc_etat_civil_app.ui.component.AppTimePickerField
+import org.megamind.rdc_etat_civil_app.ui.component.FormSectionTitle
+import org.megamind.rdc_etat_civil_app.ui.component.SexeRadioSelector
+import org.megamind.rdc_etat_civil_app.ui.component.SingleField
+import org.megamind.rdc_etat_civil_app.ui.component.TwoColumnFields
+
 
 @Composable
 fun NaissanceScreen(
@@ -34,19 +68,18 @@ fun NaissanceScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val certificats = viewModel.certificats.collectAsLazyPagingItems()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
             when (event) {
                 is NaissanceUiEvent.Success -> {
-                    // TODO: Show Snackbar
+                    snackbarHostState.showSnackbar(event.message)
+                    certificats.refresh()
                 }
-                is NaissanceUiEvent.Error -> {
-                    // TODO: Show Error Snackbar
-                }
-                is NaissanceUiEvent.NavigateToDetail -> {
-                    // TODO: Navigation
-                }
+
+                is NaissanceUiEvent.Error -> snackbarHostState.showSnackbar(event.message)
+                is NaissanceUiEvent.NavigateToDetail -> Unit
             }
         }
     }
@@ -54,46 +87,35 @@ fun NaissanceScreen(
     NaissanceScreenContent(
         uiState = uiState,
         certificats = certificats,
+        snackbarHostState = snackbarHostState,
+        showCreateFab = uiState.canCreateCertificat,
         onDownloadPdf = viewModel::onDownloadPdf,
         onDeleteCertificat = viewModel::showDeleteDialog,
         onUpdateCertificat = { /* TODO: Navigate to edit */ },
-        onCreateCertificat = { /* TODO: Navigate to create */ }
+        onCreateCertificat = viewModel::showCreateDialog
     )
 
-    if (uiState.isDeleteDialogVisible) {
-        AlertDialog(
-            onDismissRequest = viewModel::hideDeleteDialog,
-            title = { Text("Supprimer le certificat") },
-            text = { Text("Êtes-vous sûr de vouloir supprimer ce certificat de naissance ? Cette action est irréversible.") },
-            confirmButton = {
-                TextButton(
-                    onClick = { uiState.selectedCertificatId?.let { viewModel.onDeleteCertificat(it) } }
-                ) {
-                    Text("Supprimer", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = viewModel::hideDeleteDialog) {
-                    Text("Annuler")
-                }
-            }
-        )
-    }
+
 }
 
 @Composable
 fun NaissanceScreenContent(
     uiState: NaissanceUiState,
     certificats: LazyPagingItems<CertificatNaissance>,
+    snackbarHostState: SnackbarHostState,
+    showCreateFab: Boolean,
     onDownloadPdf: (Long) -> Unit,
     onDeleteCertificat: (Long) -> Unit,
     onUpdateCertificat: (Long) -> Unit,
     onCreateCertificat: () -> Unit
 ) {
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = onCreateCertificat) {
-                Icon(Icons.Default.Add, contentDescription = "Ajouter un certificat")
+            if (showCreateFab) {
+                FloatingActionButton(onClick = onCreateCertificat) {
+                    Icon(Icons.Default.Add, contentDescription = "Ajouter une naissance")
+                }
             }
         }
     ) { innerPadding ->
@@ -103,91 +125,14 @@ fun NaissanceScreenContent(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            Text(
-                text = "Certificats de Naissance",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-
-            // Simplistic Search placeholder
-            OutlinedTextField(
-                value = "",
-                onValueChange = {},
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                placeholder = { Text("Rechercher un certificat...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
-            )
 
             if (uiState.isLoading && certificats.itemCount == 0) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(
-                        count = certificats.itemCount,
-                        key = certificats.itemKey { it.id },
-                        contentType = certificats.itemContentType { "certificat" }
-                    ) { index ->
-                        val item = certificats[index]
-                        if (item != null) {
-                            CertificatItem(
-                                item = item,
-                                onDownloadPdf = { onDownloadPdf(item.id) },
-                                onDelete = { onDeleteCertificat(item.id) },
-                                onEdit = { onUpdateCertificat(item.id) }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CertificatItem(
-    item: CertificatNaissance,
-    onDownloadPdf: () -> Unit,
-    onDelete: () -> Unit,
-    onEdit: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${item.enfant.nom} ${item.enfant.postnom} ${item.enfant.prenom ?: ""}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Né le : ${item.enfant.dateNaissance}",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Text(
-                    text = "Etablissement : ${item.etablissementSante?.nom ?: "Domicile"}",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            Row {
-                IconButton(onClick = onDownloadPdf) {
-                    Icon(Icons.Default.Download, contentDescription = "Télécharger PDF", tint = MaterialTheme.colorScheme.primary)
-                }
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, contentDescription = "Modifier", tint = MaterialTheme.colorScheme.secondary)
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = MaterialTheme.colorScheme.error)
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                   Text("Naissance")
                 }
             }
         }

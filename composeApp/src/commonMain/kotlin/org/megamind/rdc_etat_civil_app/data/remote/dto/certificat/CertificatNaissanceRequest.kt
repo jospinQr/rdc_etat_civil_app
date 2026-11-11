@@ -20,7 +20,8 @@ data class CertificatNaissanceCompletRequest(
     @Serializable(LocalDateSerializer::class)
     val dateDelivrance: LocalDate = LocalDate.now(),
     val enfant: EnfantRequest,
-
+    val pere: ParentRequest? = null,
+    val mere: ParentRequest? = null
 )
 
 @Serializable
@@ -45,7 +46,8 @@ fun CertificatNaissance.toCompletRequest(): CertificatNaissanceCompletRequest = 
     poids = poids,
     dateDelivrance = dateDelivrance,
     enfant = enfant.toEnfantRequest(),
-
+    pere = pere?.toParentRequest(),
+    mere = mere?.toParentRequest()
 )
 
 fun CertificatNaissance.toRequest(): CertificatNaissanceRequest = CertificatNaissanceRequest(

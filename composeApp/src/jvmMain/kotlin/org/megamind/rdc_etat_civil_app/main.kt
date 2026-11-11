@@ -1,4 +1,4 @@
-package org.megamind.rdc_etat_civil_app
+ package org.megamind.rdc_etat_civil_app
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application

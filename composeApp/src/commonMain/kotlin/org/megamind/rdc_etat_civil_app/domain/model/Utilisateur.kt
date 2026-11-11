@@ -19,4 +19,6 @@ enum class Role {
     OEC,
     CB,
     CD,
+    ETABLISSEMENT,
+    AGENT_RECUPERATION,
 }

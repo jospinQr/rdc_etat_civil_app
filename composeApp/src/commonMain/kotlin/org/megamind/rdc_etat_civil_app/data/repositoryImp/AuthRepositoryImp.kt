@@ -20,7 +20,6 @@ class AuthRepositoryImp(private val authService: AuthService) : AuthRepository {
                 if (token.isBlank()) {
                     Result.Error(IllegalStateException("Token vide renvoye par l'API a la connexion"))
                 } else {
-                    println(token)
                     Result.Success(Token(token))
                 }
 
@@ -38,7 +37,8 @@ class AuthRepositoryImp(private val authService: AuthService) : AuthRepository {
         role: Role,
         provinceId: Long?,
         entiteId: Long?,
-        communeId: Long?
+        communeId: Long?,
+        etablissementSanteId: Long?
     ): Result<Token> {
 
 
@@ -50,7 +50,8 @@ class AuthRepositoryImp(private val authService: AuthService) : AuthRepository {
                     role = role,
                     provinceId = provinceId,
                     entiteId = entiteId,
-                    communeId = communeId
+                    communeId = communeId,
+                    etablissementSanteId = etablissementSanteId
                 )
             )) {
             is Result.Success -> {

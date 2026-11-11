@@ -6,18 +6,21 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.megamind.rdc_etat_civil_app.data.remote.service.AuthService
 import org.megamind.rdc_etat_civil_app.data.remote.service.CertificatNaissanceService
+import org.megamind.rdc_etat_civil_app.data.remote.service.EtablissementSanteService
 import org.megamind.rdc_etat_civil_app.data.remote.service.ExcelReportService
 import org.megamind.rdc_etat_civil_app.data.remote.service.StatService
 import org.megamind.rdc_etat_civil_app.data.remote.service.TerritoireService
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.AuthRepositoryImp
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.CertificatNaissanceRepositoryImpl
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.DataStoreRepositoryImp
+import org.megamind.rdc_etat_civil_app.data.repositoryImp.EtablissementSanteRepositoryImpl
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.ExcelReportRepositoryImp
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.TerritoireRepositoryImpl
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.StatRespositoryImp
 import org.megamind.rdc_etat_civil_app.domain.repository.AuthRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.CertificatNaissanceRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
+import org.megamind.rdc_etat_civil_app.domain.repository.EtablissementSanteRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.ExcelReportRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.TerritoireRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.StatRepository
@@ -34,6 +37,7 @@ import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateDecesReport
 import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateGlobalReportUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateMariageReportUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateNaissanceReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.etablissement.GetEtablissementSanteByIdUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetAllCommuneAndInsertLocallyUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetCommuneByIdFormLocal
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetAllEntiteAndInsertLocallyUseCase
@@ -60,6 +64,7 @@ val mainModule = module {
     single { TerritoireService(get()) }
     single { ExcelReportService(get()) }
     single { CertificatNaissanceService(get()) }
+    single { EtablissementSanteService(get()) }
 
 
     //Repo
@@ -70,6 +75,7 @@ val mainModule = module {
     single<TerritoireRepository> { TerritoireRepositoryImpl(get(), get()) }
     single<ExcelReportRepository> { ExcelReportRepositoryImp(get()) }
     single<CertificatNaissanceRepository> { CertificatNaissanceRepositoryImpl(get()) }
+    single<EtablissementSanteRepository> { EtablissementSanteRepositoryImpl(get(), get()) }
 
 
     //useCases
@@ -98,6 +104,7 @@ val mainModule = module {
     single { UpdateCertificatUseCase(get()) }
     single { DeleteCertificatUseCase(get()) }
     single { DownloadCertificatPdfUseCase(get()) }
+    single { GetEtablissementSanteByIdUseCase(get()) }
 
     //viewModels
     viewModel { AuthViewModel(get(), get(), get(), get(), get()) }
@@ -105,7 +112,7 @@ val mainModule = module {
     viewModel {
         DashBoardViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
-    viewModel { NaissanceViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { NaissanceViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
     //dataStore
     single<DataStore<Preferences>> { AppDataStore.dataStore }
