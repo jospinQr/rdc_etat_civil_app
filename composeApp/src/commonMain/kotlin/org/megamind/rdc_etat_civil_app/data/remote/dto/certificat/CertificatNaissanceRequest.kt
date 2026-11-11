@@ -13,6 +13,8 @@ import java.time.LocalDate
 data class CertificatNaissanceCompletRequest(
     val naissanceDomicile: Boolean = false,
     val etablissementSanteId: Long? = null,
+    // Commune de naissance (domicile) : facultative, déduite par l'API de l'établissement ou du compte
+    val communeId: Long? = null,
     val lieuNaissanceDomicile: String? = null,
     val sageFemme: String? = null,
     val nomMedecin: String? = null,
@@ -29,6 +31,7 @@ data class CertificatNaissanceRequest(
     val enfantId: Long,
     val naissanceDomicile: Boolean = false,
     val etablissementSanteId: Long? = null,
+    val communeId: Long? = null,
     val sageFemme: String? = null,
     val nomMedecin: String? = null,
     val poids: Double? = null,
