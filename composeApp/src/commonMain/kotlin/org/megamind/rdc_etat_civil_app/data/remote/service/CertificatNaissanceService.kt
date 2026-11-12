@@ -63,6 +63,7 @@ class CertificatNaissanceService(private val httpClient: HttpClient) {
             httpClient.get("certificats-naissance") {
                 parameter("page", page)
                 parameter("size", size)
+                parameter("sort", "id,desc")
             }
         }
     }
@@ -83,6 +84,7 @@ class CertificatNaissanceService(private val httpClient: HttpClient) {
                 parameter("naissanceDomicile", naissanceDomicile)
                 parameter("page", page)
                 parameter("size", size)
+                parameter("sort", "id,desc")
             }
         }
     }

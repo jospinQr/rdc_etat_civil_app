@@ -2,20 +2,15 @@ package org.megamind.rdc_etat_civil_app.ui.screen.naissance
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import co.touchlab.kermit.Logger
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeParseException
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.megamind.rdc_etat_civil_app.domain.model.CertificatNaissance
@@ -26,15 +21,16 @@ import org.megamind.rdc_etat_civil_app.domain.model.Sexe
 import org.megamind.rdc_etat_civil_app.domain.model.SituationMatrimoniale
 import org.megamind.rdc_etat_civil_app.domain.model.StatutPersonne
 import org.megamind.rdc_etat_civil_app.domain.model.TypeEtablissement
+import org.megamind.rdc_etat_civil_app.domain.model.utils.PageResultat
 import org.megamind.rdc_etat_civil_app.domain.use_case.GetCurrentUserInfoUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.CreateCertificatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.DeleteCertificatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.DownloadCertificatPdfUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.GetCertificatByIdUseCase
-import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.GetCertificatsPagingUseCase
-import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.SearchCertificatsPagingUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.GetCertificatsPageUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.UpdateCertificatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.etablissement.GetEtablissementSanteByIdUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.personne.RechercherParentUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.commune.GetCommuneByIdFormLocal
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetEntiteByIdFromLocal
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.province.GetProvinceByIdUseCase
@@ -43,8 +39,7 @@ import org.megamind.rdc_etat_civil_app.utilis.openFile
 
 class NaissanceViewModel(
     private val createCertificatUseCase: CreateCertificatUseCase,
-    private val getCertificatsPagingUseCase: GetCertificatsPagingUseCase,
-    private val searchCertificatsPagingUseCase: SearchCertificatsPagingUseCase,
+    private val getCertificatsPageUseCase: GetCertificatsPageUseCase,
     private val getCertificatByIdUseCase: GetCertificatByIdUseCase,
     private val updateCertificatUseCase: UpdateCertificatUseCase,
     private val deleteCertificatUseCase: DeleteCertificatUseCase,
@@ -53,7 +48,8 @@ class NaissanceViewModel(
     private val getProvinceByIdUseCase: GetProvinceByIdUseCase,
     private val getEntiteByIdFromLocal: GetEntiteByIdFromLocal,
     private val getCommuneByIdFormLocal: GetCommuneByIdFormLocal,
-    private val getEtablissementSanteByIdUseCase: GetEtablissementSanteByIdUseCase
+    private val getEtablissementSanteByIdUseCase: GetEtablissementSanteByIdUseCase,
+    private val rechercherParentUseCase: RechercherParentUseCase
 ) : ViewModel() {
 
     private val TAG = "NaissanceViewModel"
@@ -65,25 +61,54 @@ class NaissanceViewModel(
 
     private val searchTrigger = MutableStateFlow(SearchCriteria())
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val certificats: Flow<PagingData<CertificatNaissance>> = searchTrigger
-        .flatMapLatest { criteria ->
-            if (criteria.isEmpty()) {
-                getCertificatsPagingUseCase()
-            } else {
-                searchCertificatsPagingUseCase(
-                    etablissementId = criteria.etablissementId,
-                    dateDebut = criteria.dateDebut,
-                    dateFin = criteria.dateFin,
-                    naissanceDomicile = criteria.naissanceDomicile
-                )
-            }
-        }
-        .cachedIn(viewModelScope)
-
     init {
         observeCurrentUserTerritory()
+        chargerPage(0)
     }
+
+    // ====== TABLEAU PAGINÉ (Premier / Précédent / Suivant / Dernier) ======
+
+    fun chargerPage(page: Int) {
+        val criteres = searchTrigger.value
+        val taillePage = _uiState.value.tableau.taillePage
+        _uiState.update { it.copy(isTableauLoading = true, tableauErreur = null) }
+        viewModelScope.launch {
+            when (
+                val result = getCertificatsPageUseCase(
+                    page = page,
+                    taillePage = taillePage,
+                    etablissementId = criteres.etablissementId,
+                    dateDebut = criteres.dateDebut,
+                    dateFin = criteres.dateFin,
+                    naissanceDomicile = criteres.naissanceDomicile
+                )
+            ) {
+                is Result.Success -> _uiState.update { it.copy(isTableauLoading = false, tableau = result.data) }
+                is Result.Error -> _uiState.update {
+                    it.copy(
+                        isTableauLoading = false,
+                        tableauErreur = result.e?.message ?: "Impossible de charger les certificats"
+                    )
+                }
+            }
+        }
+    }
+
+    fun premierePage() = chargerPage(0)
+
+    fun pagePrecedente() {
+        val tableau = _uiState.value.tableau
+        if (!tableau.estPremiere) chargerPage(tableau.page - 1)
+    }
+
+    fun pageSuivante() {
+        val tableau = _uiState.value.tableau
+        if (!tableau.estDerniere) chargerPage(tableau.page + 1)
+    }
+
+    fun dernierePage() = chargerPage(_uiState.value.tableau.dernierePage)
+
+    fun actualiserTableau() = chargerPage(_uiState.value.tableau.page)
 
     private fun observeCurrentUserTerritory() {
         viewModelScope.launch {
@@ -169,7 +194,10 @@ class NaissanceViewModel(
         )
 
         if (validationErrors.isNotEmpty()) {
-            _uiState.update { it.copy(formState = it.formState.copy(errors = validationErrors)) }
+            val premiereEtapeEnErreur = validationErrors.keys.map { etapeDeLaCle(it) }.minBy { it.ordinal }
+            _uiState.update {
+                it.copy(formState = it.formState.copy(errors = validationErrors, etape = premiereEtapeEnErreur))
+            }
             return
         }
 
@@ -191,7 +219,13 @@ class NaissanceViewModel(
                             formState = NaissanceFormState().withDefaults(it.territoryInfo, it.creationInfo)
                         )
                     }
-                    _uiEvent.emit(NaissanceUiEvent.Success("Certificat cree avec succes"))
+                    chargerPage(0)
+                    _uiEvent.emit(
+                        NaissanceUiEvent.CertificatCree(
+                            id = result.data.id,
+                            message = "Certificat de ${result.data.enfant.nom} ${result.data.enfant.postnom} enregistré"
+                        )
+                    )
 
                     Logger.i { "Certificat cree avec succes" }
                 }
@@ -203,6 +237,105 @@ class NaissanceViewModel(
                 }
             }
         }
+    }
+
+    // ====== ASSISTANT D'ENREGISTREMENT (Mère → Père → Enfant → Naissance → Récapitulatif) ======
+
+    /** Valide l'étape courante puis avance ; à la dernière étape, enregistre le certificat. */
+    fun etapeSuivante() {
+        val state = _uiState.value
+        val form = state.formState
+        if (form.etape == EtapeNaissance.RECAPITULATIF) {
+            onSubmitCreateCertificat()
+            return
+        }
+        val erreursEtape = form.validationErrors(state.creationInfo, state.territoryInfo)
+            .filterKeys { etapeDeLaCle(it) == form.etape }
+        if (erreursEtape.isNotEmpty()) {
+            _uiState.update { it.copy(formState = it.formState.copy(errors = erreursEtape)) }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                formState = it.formState.copy(
+                    etape = EtapeNaissance.entries[form.etape.ordinal + 1],
+                    errors = emptyMap()
+                )
+            )
+        }
+    }
+
+    fun etapePrecedente() {
+        val etape = _uiState.value.formState.etape
+        if (etape.ordinal == 0) return
+        _uiState.update {
+            it.copy(formState = it.formState.copy(etape = EtapeNaissance.entries[etape.ordinal - 1], errors = emptyMap()))
+        }
+    }
+
+    /** Retour à une étape déjà franchie (bouton « Modifier » du récapitulatif). */
+    fun allerEtape(etape: EtapeNaissance) {
+        if (etape.ordinal > _uiState.value.formState.etape.ordinal) return
+        _uiState.update { it.copy(formState = it.formState.copy(etape = etape, errors = emptyMap())) }
+    }
+
+    private fun majParent(role: RoleParent, transformation: (ParentEtat) -> ParentEtat) {
+        _uiState.update { state ->
+            val form = state.formState
+            val nouveauForm = when (role) {
+                RoleParent.MERE -> form.copy(mere = transformation(form.mere))
+                RoleParent.PERE -> form.copy(pere = transformation(form.pere))
+            }
+            state.copy(formState = nouveauForm.copy(errors = emptyMap()))
+        }
+    }
+
+    fun onParentChange(role: RoleParent, parent: ParentEtat) = majParent(role) { parent }
+
+    /** Cherche un parent déjà enregistré (les personnes ne sont pas cloisonnées : tout le pays). */
+    fun rechercherParent(role: RoleParent) {
+        val parent = parentDe(role)
+        majParent(role) { it.copy(rechercheEnCours = true) }
+        viewModelScope.launch {
+            val sexe = if (role == RoleParent.MERE) Sexe.FEMININ else Sexe.MASCULIN
+            when (val result = rechercherParentUseCase(parent.rechercheNom, parent.recherchePostnom, sexe)) {
+                is Result.Success -> majParent(role) {
+                    it.copy(rechercheEnCours = false, rechercheEffectuee = true, resultats = result.data)
+                }
+
+                is Result.Error -> {
+                    majParent(role) { it.copy(rechercheEnCours = false) }
+                    _uiEvent.emit(NaissanceUiEvent.Error(result.e?.message ?: "Erreur lors de la recherche"))
+                }
+            }
+        }
+    }
+
+    fun choisirParentExistant(role: RoleParent, personne: Personne) =
+        majParent(role) { it.copy(mode = ModeParent.EXISTANT, selection = personne) }
+
+    /** Saisie d'une nouvelle personne, pré-remplie avec les termes recherchés. */
+    fun saisirNouveauParent(role: RoleParent) = majParent(role) { parent ->
+        val formulaire = parent.formulaire
+        parent.copy(
+            mode = ModeParent.NOUVEAU,
+            selection = null,
+            formulaire = formulaire.copy(
+                nom = formulaire.nom.ifBlank { parent.rechercheNom.trim().uppercase() },
+                postnom = formulaire.postnom.ifBlank { parent.recherchePostnom.trim().uppercase() }
+            )
+        )
+    }
+
+    fun parentNonRenseigne(role: RoleParent) =
+        majParent(role) { it.copy(mode = ModeParent.NON_RENSEIGNE, selection = null) }
+
+    fun revenirRechercheParent(role: RoleParent) =
+        majParent(role) { it.copy(mode = ModeParent.RECHERCHE, selection = null) }
+
+    private fun parentDe(role: RoleParent): ParentEtat = when (role) {
+        RoleParent.MERE -> _uiState.value.formState.mere
+        RoleParent.PERE -> _uiState.value.formState.pere
     }
 
     fun onUpdateCertificat(id: Long, certificat: CertificatNaissance) {
@@ -234,6 +367,7 @@ class NaissanceViewModel(
                             selectedCertificatId = null
                         )
                     }
+                    actualiserTableau()
                     _uiEvent.emit(NaissanceUiEvent.Success("Certificat supprime avec succes"))
                 }
 
@@ -263,6 +397,15 @@ class NaissanceViewModel(
                 }
             }
         }
+    }
+
+    /** Détail d'un certificat (clic sur une ligne du tableau) : les données de la ligne suffisent. */
+    fun ouvrirDetail(certificat: CertificatNaissance) {
+        _uiState.update { it.copy(selectedCertificat = certificat) }
+    }
+
+    fun fermerDetail() {
+        _uiState.update { it.copy(selectedCertificat = null) }
     }
 
     fun showDeleteDialog(id: Long) {
@@ -321,10 +464,12 @@ class NaissanceViewModel(
                 naissanceDomicile = naissanceDomicile
             )
         }
+        chargerPage(0)
     }
 
     fun clearSearch() {
         searchTrigger.value = SearchCriteria()
+        chargerPage(0)
     }
 }
 
@@ -339,7 +484,11 @@ data class NaissanceUiState(
     val isCreateDialogVisible: Boolean = false,
     val territoryInfo: NaissanceTerritoryInfo = NaissanceTerritoryInfo(),
     val creationInfo: NaissanceCreationInfo = NaissanceCreationInfo(),
-    val formState: NaissanceFormState = NaissanceFormState()
+    val formState: NaissanceFormState = NaissanceFormState(),
+    // Tableau paginé des certificats
+    val tableau: PageResultat<CertificatNaissance> = PageResultat(),
+    val isTableauLoading: Boolean = false,
+    val tableauErreur: String? = null
 ) {
     val canCreateCertificat: Boolean
         get() = creationInfo.canCreateCertificat()
@@ -400,8 +549,9 @@ data class NaissanceFormState(
     val nomMedecin: String = "",
     val poids: String = "",
     val dateDelivrance: String = LocalDate.now().toString(),
-    val pere: ParentFormState = ParentFormState(sexe = Sexe.MASCULIN, nationalite = "Congolaise"),
-    val mere: ParentFormState = ParentFormState(sexe = Sexe.FEMININ, nationalite = "Congolaise"),
+    val pere: ParentEtat = ParentEtat(formulaire = ParentFormState(sexe = Sexe.MASCULIN, nationalite = "Congolaise")),
+    val mere: ParentEtat = ParentEtat(formulaire = ParentFormState(sexe = Sexe.FEMININ, nationalite = "Congolaise")),
+    val etape: EtapeNaissance = EtapeNaissance.MERE,
     val errors: Map<String, String> = emptyMap()
 ) {
     fun withDefaults(
@@ -441,8 +591,48 @@ data class ParentFormState(
     }
 }
 
+/** Étapes de l'assistant d'enregistrement d'une naissance. */
+enum class EtapeNaissance(val titre: String) {
+    MERE("Mère"),
+    PERE("Père"),
+    ENFANT("Enfant"),
+    NAISSANCE("Naissance"),
+    RECAPITULATIF("Récapitulatif")
+}
+
+enum class RoleParent { MERE, PERE }
+
+/**
+ * RECHERCHE : chercher d'abord la personne parmi celles déjà enregistrées ;
+ * EXISTANT : personne trouvée et sélectionnée (envoyée par son identifiant) ;
+ * NOUVEAU : saisie d'une personne absente de la base ;
+ * NON_RENSEIGNE : parent inconnu ou non déclaré.
+ */
+enum class ModeParent { RECHERCHE, EXISTANT, NOUVEAU, NON_RENSEIGNE }
+
+data class ParentEtat(
+    val mode: ModeParent = ModeParent.RECHERCHE,
+    val rechercheNom: String = "",
+    val recherchePostnom: String = "",
+    val rechercheEnCours: Boolean = false,
+    val rechercheEffectuee: Boolean = false,
+    val resultats: List<Personne> = emptyList(),
+    val selection: Personne? = null,
+    val formulaire: ParentFormState
+)
+
+/** Étape de l'assistant qui porte un champ en erreur (clé de validation). */
+internal fun etapeDeLaCle(cle: String): EtapeNaissance = when {
+    cle.startsWith("mere") -> EtapeNaissance.MERE
+    cle.startsWith("pere") -> EtapeNaissance.PERE
+    cle.startsWith("enfant") -> EtapeNaissance.ENFANT
+    cle == "general" -> EtapeNaissance.RECAPITULATIF
+    else -> EtapeNaissance.NAISSANCE
+}
+
 sealed class NaissanceUiEvent {
     data class Success(val message: String) : NaissanceUiEvent()
+    data class CertificatCree(val id: Long, val message: String) : NaissanceUiEvent()
     data class Error(val message: String) : NaissanceUiEvent()
     data class NavigateToDetail(val id: Long) : NaissanceUiEvent()
 }
@@ -499,24 +689,43 @@ private fun NaissanceFormState.validationErrors(
     }
     if (parseDate(dateDelivrance) == null) errors["dateDelivrance"] = "Date invalide. Format attendu : AAAA-MM-JJ"
 
-    validateParent(pere, "pere", errors)
     validateParent(mere, "mere", errors)
+    validateParent(pere, "pere", errors)
 
     return errors
 }
 
 private fun validateParent(
-    parent: ParentFormState,
+    parent: ParentEtat,
     prefix: String,
     errors: MutableMap<String, String>
 ) {
-    if (!parent.hasAnyValue()) return
+    when (parent.mode) {
+        ModeParent.RECHERCHE -> errors["${prefix}Mode"] =
+            "Sélectionnez une personne trouvée, saisissez une nouvelle personne ou choisissez « Non renseigné »"
 
-    if (parent.nom.isBlank()) errors["${prefix}Nom"] = "Le nom est obligatoire"
-    if (parent.postnom.isBlank()) errors["${prefix}Postnom"] = "Le postnom est obligatoire"
-    if (parent.dateNaissance.isNotBlank() && parseDate(parent.dateNaissance) == null) {
-        errors["${prefix}DateNaissance"] = "Date invalide. Format attendu : AAAA-MM-JJ"
+        ModeParent.EXISTANT -> if (parent.selection == null) {
+            errors["${prefix}Mode"] = "Aucune personne sélectionnée"
+        }
+
+        ModeParent.NOUVEAU -> {
+            val form = parent.formulaire
+            if (form.nom.isBlank()) errors["${prefix}Nom"] = "Le nom est obligatoire"
+            if (form.postnom.isBlank()) errors["${prefix}Postnom"] = "Le postnom est obligatoire"
+            if (form.dateNaissance.isNotBlank() && parseDate(form.dateNaissance) == null) {
+                errors["${prefix}DateNaissance"] = "Date invalide. Format attendu : AAAA-MM-JJ"
+            }
+        }
+
+        ModeParent.NON_RENSEIGNE -> Unit
     }
+}
+
+/** Parent envoyé à l'API : personne existante (par son id), nouvelle personne, ou aucun. */
+private fun ParentEtat.toPersonne(commune: String?): Personne? = when (mode) {
+    ModeParent.EXISTANT -> selection
+    ModeParent.NOUVEAU -> formulaire.toPersonne(commune)
+    ModeParent.RECHERCHE, ModeParent.NON_RENSEIGNE -> null
 }
 
 private fun NaissanceFormState.toCertificat(

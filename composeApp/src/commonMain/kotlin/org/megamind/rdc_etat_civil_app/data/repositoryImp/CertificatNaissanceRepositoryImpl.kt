@@ -10,6 +10,7 @@ import org.megamind.rdc_etat_civil_app.data.remote.dto.certificat.toRequest
 import org.megamind.rdc_etat_civil_app.data.remote.paging.GenericPagingSource
 import org.megamind.rdc_etat_civil_app.data.remote.service.CertificatNaissanceService
 import org.megamind.rdc_etat_civil_app.domain.model.CertificatNaissance
+import org.megamind.rdc_etat_civil_app.domain.model.utils.PageResultat
 import org.megamind.rdc_etat_civil_app.domain.repository.CertificatNaissanceRepository
 import org.megamind.rdc_etat_civil_app.utilis.Result
 
@@ -56,6 +57,34 @@ class CertificatNaissanceRepositoryImpl(
         return when (val result = service.getbyChildId(id)) {
             is Result.Error -> Result.Error(result.e)
             is Result.Success -> Result.Success(result.data.toDomain())
+        }
+    }
+
+    override suspend fun getCertificatsPage(
+        page: Int,
+        taillePage: Int,
+        etablissementId: Long?,
+        dateDebut: String?,
+        dateFin: String?,
+        naissanceDomicile: Boolean?
+    ): Result<PageResultat<CertificatNaissance>> {
+        val sansCritere = etablissementId == null && dateDebut == null && dateFin == null && naissanceDomicile == null
+        val result = if (sansCritere) {
+            service.getAll(page, taillePage)
+        } else {
+            service.search(etablissementId, dateDebut, dateFin, naissanceDomicile, page, taillePage)
+        }
+        return when (result) {
+            is Result.Error -> Result.Error(result.e)
+            is Result.Success -> Result.Success(
+                PageResultat(
+                    elements = result.data.content.map { it.toDomain() },
+                    page = result.data.pageNumber,
+                    taillePage = result.data.pageSize,
+                    totalElements = result.data.totalElements,
+                    totalPages = result.data.totalPages
+                )
+            )
         }
     }
 

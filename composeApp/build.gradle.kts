@@ -84,6 +84,11 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.kotlinx.datetime)
         }
+        // Tests d'interface des écrans (Content sans état) sur desktop
+        jvmTest.dependencies {
+            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
+        }
         all {
             languageSettings.enableLanguageFeature("PropertyParamAnnotationDefaultTargetMode")
         }
