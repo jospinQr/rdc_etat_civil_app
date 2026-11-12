@@ -43,6 +43,8 @@ fun CertificatNaissanceResponse.toDomain(
 ): CertificatNaissance = CertificatNaissance(
     id = id,
     enfant = enfant.toDomain(),
+    pere = enfant.pere?.toDomain(),
+    mere = enfant.mere?.toDomain(),
     naissanceDomicile = naissanceDomicile,
     etablissementSante = etablissementSante?.toDomain(etablissementSanteFallback?.communeId)
         ?: etablissementSanteFallback?.takeIf { !naissanceDomicile },

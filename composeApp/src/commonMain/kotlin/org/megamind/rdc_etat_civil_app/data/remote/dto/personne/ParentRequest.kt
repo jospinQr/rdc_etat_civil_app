@@ -22,7 +22,7 @@ data class ParentRequest(
 
 
 fun Personne.toParentRequest(): ParentRequest = ParentRequest(
-    id = id,
+    id = id.takeIf { it > 0L },
     nom = nom,
     postnom = postnom,
     prenom = prenom,

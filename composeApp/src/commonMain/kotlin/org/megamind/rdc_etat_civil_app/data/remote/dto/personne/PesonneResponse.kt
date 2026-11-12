@@ -34,9 +34,47 @@ data class PersonneResponse(
     val email: String? = null,
     val pereId: Long? = null,
     val mereId: Long? = null,
+    // Résumé des parents, renvoyé par l'API (PersonneSimple)
+    val pere: PersonneSimpleResponse? = null,
+    val mere: PersonneSimpleResponse? = null,
     val statut: StatutPersonne,
     val situationMatrimoniale: SituationMatrimoniale,
     val age: Int? = null
+)
+
+@Serializable
+data class PersonneSimpleResponse(
+    val id: Long,
+    val nom: String,
+    val postnom: String,
+    val prenom: String? = null,
+    val sexe: Sexe,
+    @Serializable(LocalDateSerializer::class)
+    val dateNaissance: LocalDate? = null,
+    val statut: StatutPersonne = StatutPersonne.VIVANT
+)
+
+fun PersonneSimpleResponse.toDomain(): Personne = Personne(
+    id = id,
+    nom = nom,
+    postnom = postnom,
+    prenom = prenom,
+    sexe = sexe,
+    lieuNaiss = null,
+    dateNaissance = dateNaissance,
+    heureNaissance = null,
+    profession = null,
+    nationalite = null,
+    communeChefferie = null,
+    quartierGroup = null,
+    avenueVillage = null,
+    celluleLocalite = null,
+    telephone = null,
+    email = null,
+    pereId = null,
+    mereId = null,
+    statut = statut,
+    situationMatrimoniale = SituationMatrimoniale.CELIBATAIRE
 )
 
 
@@ -81,8 +119,8 @@ fun PersonneResponse.toDomain(): Personne = Personne(
     celluleLocalite = celluleLocalite,
     telephone = telephone,
     email = email,
-    pereId = pereId,
-    mereId = mereId,
+    pereId = pereId ?: pere?.id,
+    mereId = mereId ?: mere?.id,
     statut = statut,
     situationMatrimoniale = situationMatrimoniale,
     age = age

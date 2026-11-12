@@ -38,11 +38,13 @@ suspend inline fun <reified T> safeApiCall(
     }
 }
 
-// Si ton API renvoie du JSON avec un champ "message"
+// L'API renvoie {"status", "error", "message"} : "message" porte le texte utile
+// ("La commune … est hors de votre périmètre"), "error" seulement le libellé HTTP ("Forbidden").
 fun extractMessageFromErrorBody(body: String): String? {
     return try {
         val json = Json.parseToJsonElement(body).jsonObject
-        json["error"]?.jsonPrimitive?.content
+        json["message"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() && it != "null" }
+            ?: json["error"]?.jsonPrimitive?.content
     } catch (_: Exception) {
         null
     }
