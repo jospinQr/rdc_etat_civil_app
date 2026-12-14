@@ -4068,6 +4068,37 @@
                             ]
                         }
                     }
+                },
+                {
+                    "name": "Tableau de bord établissement (certificats)",
+                    "request": {
+                        "method": "GET",
+                        "description": "Activité des certificats de naissance du périmètre de l'utilisateur connecté (cloisonnement appliqué). Pour un compte ETABLISSEMENT : ses propres certificats et le nom de l'établissement.\n\n- dateDebut / dateFin (ISO, optionnels) : par défaut l'année en cours ; début > fin -> 400.\n- limit (défaut 10, borné à 1..50) : nombre de derniers certificats.\n\nRéponse : totalCertificats, garcons, filles, actesEtablis, enAttenteActe, poidsMoyen (kg, null si aucun poids), faiblePoids (< 2,5 kg), evolutionMensuelle (12 mois se terminant au mois de fin), derniersCertificats (toutes périodes, avec acteEtabli).",
+                        "url": {
+                            "raw": "{{baseUrl}}/statistiques/certificats?dateDebut=2026-01-01&dateFin=2026-12-31&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "statistiques",
+                                "certificats"
+                            ],
+                            "query": [
+                                {
+                                    "key": "dateDebut",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "dateFin",
+                                    "value": "2026-12-31"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    }
                 }
             ]
         },

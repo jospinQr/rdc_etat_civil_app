@@ -1,5 +1,6 @@
 package org.megamind.rdc_etat_civil_app.ui.screen.auth
 
+import org.megamind.rdc_etat_civil_app.ui.component.ColonneDefilante
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -134,12 +135,7 @@ fun LoginScreenContent(
 
                 if (isCompact) {
 
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.verticalScroll(
-                            rememberScrollState()
-                        )
-                    ) {
+                    ColonneDefilante(horizontalAlignment = Alignment.CenterHorizontally) {
                         Logo(size = 78.dp)
                         Spacer(modifier = Modifier.height(16.dp))
                         LoginCard(

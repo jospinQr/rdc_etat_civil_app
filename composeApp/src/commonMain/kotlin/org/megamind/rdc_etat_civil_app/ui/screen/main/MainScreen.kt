@@ -2,17 +2,20 @@ package org.megamind.rdc_etat_civil_app.ui.screen.main
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -21,9 +24,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import org.koin.compose.viewmodel.koinViewModel
-import org.megamind.rdc_etat_civil_app.domain.model.Role
-import org.megamind.rdc_etat_civil_app.ui.component.DrawerHeader
-import org.megamind.rdc_etat_civil_app.ui.component.NavigationDrawerItems
 import org.megamind.rdc_etat_civil_app.ui.navigation.AppNavHost
 import org.megamind.rdc_etat_civil_app.ui.navigation.Destination
 
@@ -45,6 +45,9 @@ fun MainScreen(
 
 }
 
+/** Routes affichées avec le panneau latéral et la barre d'état (toutes sauf la connexion). */
+private val routesApplication = navBarItems.map { it.route }.toSet()
+
 @Composable
 fun MainScreenContent(
     windowSizeClass: WindowSizeClass,
@@ -52,7 +55,6 @@ fun MainScreenContent(
     uiState: AdminMainUiState,
     cleanToken: () -> Unit
 ) {
-
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -64,173 +66,66 @@ fun MainScreenContent(
         onLoginScreenVisibilityChange(isLoginVisible)
     }
 
+    val afficherChrome = currentDestination?.hierarchy?.any { it.route in routesApplication } == true
 
-    // Déterminer si on doit afficher le BottomBar
-    val showBottomBar = currentDestination?.hierarchy?.any {
-        it.route in listOf(
-            Destination.NAISSANCE.name,
-            Destination.MARIAGE.name,
-            Destination.DECES.name,
-            Destination.DASHBOARD.name,
-            Destination.SETTINGS.name,
-            Destination.ABOUT.name,
+    // Sur une fenêtre étroite, le panneau se replie en rail d'icônes ; l'utilisateur peut basculer.
+    val isCompact = windowSizeClass.windowWidthSizeClass != WindowWidthSizeClass.EXPANDED
+    var replie by rememberSaveable { mutableStateOf(isCompact) }
+    LaunchedEffect(isCompact) { replie = isCompact }
 
-            )
-    } == true
+    // Garde : un rôle ne reste jamais sur un écran dont l'entrée lui est masquée.
+    val routeCourante = currentDestination?.route
+    LaunchedEffect(routeCourante, uiState.userRole) {
+        if (!routeAutorisee(routeCourante, uiState.userRole)) {
+            navController.naviguerVers(Destination.DASHBOARD.name)
+        }
+    }
 
-    val isCompact =
-        windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.MEDIUM
-
-
-
-    AdminExpendedMainScreen(
-        windowSizeClass = windowSizeClass,
-        navBarItems = navBarItems,
-        showBottomBar = showBottomBar,
-        currentDestination = currentDestination,
-        navController = navController,
-        uiState = uiState,
-        cleanToken = cleanToken
-
-    )
-
-
-}
-
-
-@Composable
-private fun AdminExpendedMainScreen(
-    windowSizeClass: WindowSizeClass,
-    navBarItems: List<NavBarItem>,
-    showBottomBar: Boolean,
-    currentDestination: NavDestination?,
-    navController: NavHostController,
-    uiState: AdminMainUiState,
-    cleanToken:()-> Unit
-) {
-
+    val items = remember(uiState.userRole) { navBarItemsPour(uiState.userRole) }
 
     Scaffold(bottomBar = {
-        if (showBottomBar) AppStatusBar(
+        if (afficherChrome) AppStatusBar(
             userName = uiState.userName ?: "",
             userRole = uiState.userRole?.name ?: "",
             territoryBadge = uiState.territoryBadge,
         )
     }) { innerPadding ->
 
-        PermanentNavigationDrawer(
-            modifier = Modifier.padding(innerPadding),
-            drawerContent = {
+        Row(Modifier.fillMaxSize().padding(innerPadding)) {
 
-                AnimatedVisibility(
-                    visible = showBottomBar,
-                    enter = fadeIn(),
-                )
-                {
-                    PermanentDrawerSheet(
-                        modifier = Modifier.width(240.dp),
-                        drawerContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = .09f)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxHeight(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-
-                            DrawerHeader(
-                                modifier = Modifier.padding(16.dp),
-
-                                )
-                            Divider(modifier = Modifier.padding(vertical = 8.dp))
-
-                            // Les premiers items de navigation (sans les 2 derniers)
-                            navBarItems.dropLast(2).forEachIndexed { index, item ->
-                                val selected = currentDestination?.hierarchy?.any {
-                                    it.route == item.route
-                                }
-                                NavigationDrawerItems(
-                                    modifier = Modifier,
-                                    selected = selected == true,
-                                    index = index,
-                                    label = item.label,
-                                    icon = item.icon,
-                                    onItemClick = {
-                                        navController.navigate(item.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                )
-                            }
-
-                            // Spacer qui pousse les 2 derniers items vers le bas
-                            Spacer(modifier = Modifier.weight(1f))
-
-                            // Optionnel : Divider avant les items du bas
-                            Divider(
-                                modifier = Modifier.padding(vertical = 8.dp),
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                            )
-
-                            // Les 2 derniers items (Paramètres et Déconnexion) en bas
-                            navBarItems.takeLast(2).forEachIndexed { relativeIndex, item ->
-                                val index =
-                                    navBarItems.size - 2 + relativeIndex // Index réel dans la liste complète
-                                val selected = currentDestination?.hierarchy?.any {
-                                    it.route == item.route
-                                }
-                                val isLogout =
-                                    index == navBarItems.lastIndex // Vérifie si c'est l'item de déconnexion
-
-
-                                NavigationDrawerItems(
-                                    modifier = Modifier,
-                                    selected = selected == true,
-                                    index = index,
-                                    label = item.label,
-                                    icon = item.icon,
-                                    onItemClick = {
-
-                                        if (isLogout) {
-
-                                            cleanToken()
-                                            navController.navigate(Destination.LOGIN.name) {
-                                                popUpTo(0) {
-                                                    inclusive = true
-                                                }
-                                            }
-
-                                        } else {
-
-
-                                            navController.navigate(item.route) {
-                                                popUpTo(navController.graph.findStartDestination().id) {
-                                                    saveState = true
-                                                }
-                                                launchSingleTop = true
-                                                restoreState = true
-                                            }
-
-                                        }
-                                    }
-                                )
-                            }
+            AnimatedVisibility(visible = afficherChrome, enter = fadeIn(), exit = fadeOut()) {
+                PanneauLateral(
+                    items = items,
+                    currentDestination = currentDestination,
+                    replie = replie,
+                    onBasculerReplie = { replie = !replie },
+                    onNaviguer = { item -> navController.naviguerVers(item.route) },
+                    userName = uiState.userName,
+                    userRole = uiState.userRole,
+                    territoryBadge = uiState.territoryBadge,
+                    onDeconnexion = {
+                        cleanToken()
+                        navController.navigate(Destination.LOGIN.name) {
+                            popUpTo(0) { inclusive = true }
                         }
-                    }
-                }
+                    },
+                )
             }
-        ) {
 
             AppNavHost(
-                modifier = Modifier.padding(innerPadding),
+                modifier = Modifier.weight(1f),
                 navController = navController,
                 windowSizeClass = windowSizeClass
             )
-
-
         }
+    }
+}
+
+/** Navigation entre écrans de premier niveau : une seule instance, état conservé. */
+private fun NavHostController.naviguerVers(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }

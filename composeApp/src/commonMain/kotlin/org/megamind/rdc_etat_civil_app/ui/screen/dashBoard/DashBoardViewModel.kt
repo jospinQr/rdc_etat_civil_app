@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.megamind.rdc_etat_civil_app.domain.model.Role
+import org.megamind.rdc_etat_civil_app.domain.model.StatistiqueCertificats
 import org.megamind.rdc_etat_civil_app.domain.model.StatistiqueGen
 import org.megamind.rdc_etat_civil_app.domain.model.utils.DernierActe
 import org.megamind.rdc_etat_civil_app.domain.use_case.GetCurrentUserInfoUseCase
@@ -14,6 +15,7 @@ import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateDecesReport
 import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateGlobalReportUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateMariageReportUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.excel.GenerateNaissanceReportUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindCertificatsStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindCommuneStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindEntiteStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindGlobalStatUseCase
@@ -21,6 +23,7 @@ import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindProvinceStatUseC
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.GetLastRecordsUseCase
 import org.megamind.rdc_etat_civil_app.utilis.Result
 import org.megamind.rdc_etat_civil_app.utilis.openFile
+import java.time.LocalDate
 
 class DashBoardViewModel(
     private val findGlobalStatUseCase: FindGlobalStatUseCase,
@@ -32,7 +35,8 @@ class DashBoardViewModel(
     private val generateNaissanceReportUseCase: GenerateNaissanceReportUseCase,
     private val generateMariageReportUseCase: GenerateMariageReportUseCase,
     private val generateDecesReportUseCase: GenerateDecesReportUseCase,
-    private val generateGlobalReportUseCase: GenerateGlobalReportUseCase
+    private val generateGlobalReportUseCase: GenerateGlobalReportUseCase,
+    private val findCertificatsStatUseCase: FindCertificatsStatUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashBoardUisState())
@@ -41,7 +45,6 @@ class DashBoardViewModel(
 
     init {
         getUserInfo()
-        loadLastRecord()
     }
 
     private fun getUserInfo() {
@@ -57,6 +60,11 @@ class DashBoardViewModel(
                     )
                 }
 
+                if (userInfo.userRole == Role.ETABLISSEMENT) {
+                    loadStatsCertificats()
+                    return@collect
+                }
+                loadLastRecord()
                 loadStatsByRole(
                     role = userInfo.userRole,
                     idProvince = userInfo.idProvince,
@@ -141,11 +149,36 @@ class DashBoardViewModel(
     }
 
     fun onSelectedPeriodChange(periodeFilter: PeriodFilter) {
-
+        if (periodeFilter == _uiState.value.selectedPeriod) return
         _uiState.update {
             it.copy(selectedPeriod = periodeFilter)
         }
+        // Seul le tableau de bord de l'établissement applique la période pour l'instant
+        if (_uiState.value.userRole == Role.ETABLISSEMENT) {
+            viewModelScope.launch { loadStatsCertificats() }
+        }
+    }
 
+    fun actualiserCertificats() {
+        viewModelScope.launch { loadStatsCertificats() }
+    }
+
+    /** Établissement de santé : ses propres certificats (cloisonnement appliqué par l'API). */
+    private suspend fun loadStatsCertificats() {
+        val (debut, fin) = _uiState.value.selectedPeriod.intervalle(LocalDate.now())
+        _uiState.update { it.copy(isCertificatsLoading = true, certificatsErreur = null) }
+        when (val result = findCertificatsStatUseCase(debut, fin)) {
+            is Result.Success -> _uiState.update {
+                it.copy(isCertificatsLoading = false, statsCertificats = result.data)
+            }
+
+            is Result.Error -> _uiState.update {
+                it.copy(
+                    isCertificatsLoading = false,
+                    certificatsErreur = result.e?.message ?: "Erreur lors du chargement des statistiques."
+                )
+            }
+        }
     }
 
     fun onReportClick(reportId: String) {
@@ -237,6 +270,16 @@ data class DashBoardUisState(
     val lastRecords: List<DernierActe> = emptyList(),
     val lastRecError: String? = null,
     val downloadingReportId: String? = null,
-    val reportError: String? = null
-
+    val reportError: String? = null,
+    /** Tableau de bord de l'établissement de santé. */
+    val statsCertificats: StatistiqueCertificats? = null,
+    val isCertificatsLoading: Boolean = false,
+    val certificatsErreur: String? = null,
 )
+
+/** Intervalle couvert par le filtre : 7 derniers jours, mois en cours ou année en cours. */
+fun PeriodFilter.intervalle(aujourdhui: LocalDate): Pair<LocalDate, LocalDate> = when (this) {
+    PeriodFilter.SEMAINE -> aujourdhui.minusDays(6) to aujourdhui
+    PeriodFilter.MOIS -> aujourdhui.withDayOfMonth(1) to aujourdhui.withDayOfMonth(aujourdhui.lengthOfMonth())
+    PeriodFilter.ANNEE -> aujourdhui.withDayOfYear(1) to aujourdhui.withDayOfYear(aujourdhui.lengthOfYear())
+}

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -106,8 +108,10 @@ fun <T> TableauDonnees(
                 }
             } + PaddingHorizontal * 2
             val defilement = maxWidth < largeurMinimale
+            val etatHorizontal = rememberScrollState()
+            val etatLignes = rememberLazyListState()
             val modifierLargeur = if (defilement) {
-                Modifier.horizontalScroll(rememberScrollState())
+                Modifier.horizontalScroll(etatHorizontal)
             } else {
                 Modifier
             }
@@ -150,7 +154,7 @@ fun <T> TableauDonnees(
                     if (elements.isEmpty() && !chargement) {
                         etatVide()
                     } else {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        LazyColumn(modifier = Modifier.fillMaxSize(), state = etatLignes) {
                             itemsIndexed(elements, key = cle?.let { c -> { _, element -> c(element) } }) { index, element ->
                                 LigneTableau(
                                     index = index,
@@ -165,6 +169,19 @@ fun <T> TableauDonnees(
                         }
                     }
                 }
+            }
+
+            // Barres hors du défilement horizontal, pour rester sur les bords visibles.
+            // La barre verticale commence sous l'en-tête (44 dp + 2 dp de séparateur).
+            BarreDefilementVerticale(
+                etat = etatLignes,
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 46.dp).fillMaxHeight(),
+            )
+            if (defilement) {
+                BarreDefilementHorizontale(
+                    etat = etatHorizontal,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                )
             }
         }
 

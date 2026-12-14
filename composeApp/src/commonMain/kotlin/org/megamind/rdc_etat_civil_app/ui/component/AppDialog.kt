@@ -118,11 +118,9 @@ fun AppDialog(
                     enteteComplement?.invoke()
                     HorizontalDivider()
 
-                    Column(
-                        modifier = Modifier
-                            .weight(1f, fill = hauteur != null)
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 24.dp, vertical = 20.dp),
+                    ColonneDefilante(
+                        modifier = Modifier.weight(1f, fill = hauteur != null),
+                        modifierContenu = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         content = contenu
                     )

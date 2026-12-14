@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -54,6 +55,7 @@ fun <T> DataTable(
         shadowElevation = 2.dp,
         border = BorderStroke(1.dp, borderColor)
     ) {
+      Box(Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -104,6 +106,16 @@ fun <T> DataTable(
                 }
             }
         }
+        // Barres hors du défilement horizontal : elles restent sur les bords visibles
+        BarreDefilementVerticale(
+            etat = verticalLazyListState,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        )
+        BarreDefilementHorizontale(
+            etat = horizontalScrollState,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+        )
+      }
     }
 }
 

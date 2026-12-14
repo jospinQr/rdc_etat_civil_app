@@ -33,6 +33,7 @@ fun AppNavHost(
     windowSizeClass: WindowSizeClass
 ) {
     NavHost(
+        modifier = modifier,
         navController = navController,
         startDestination = startDestination,
         // ✅ Transition par défaut pour TOUTES les destinations

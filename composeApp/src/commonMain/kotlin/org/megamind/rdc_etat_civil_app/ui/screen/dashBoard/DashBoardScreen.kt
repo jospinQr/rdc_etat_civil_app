@@ -72,19 +72,21 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import org.koin.compose.viewmodel.koinViewModel
+import org.megamind.rdc_etat_civil_app.domain.model.Role
 import org.megamind.rdc_etat_civil_app.domain.model.utils.DernierActe
+import org.megamind.rdc_etat_civil_app.ui.component.ColonneDefilante
 import org.megamind.rdc_etat_civil_app.ui.component.DataTable
 
 // ─── Palette sémantique ───────────────────────────────────────────────────────
 
-private val ColorNaissance = Color(0xFF185FA5)
-private val ColorNaissanceBg = Color(0xFFE6F1FB)
-private val ColorFille = Color(0xFFD4537E)
-private val ColorFilleBg = Color(0xFFFBEAF0)
-private val ColorMariage = Color(0xFF1D9E75)
-private val ColorMariageBg = Color(0xFFE1F5EE)
-private val ColorDeces = Color(0xFF5F5E5A)
-private val ColorDecesBg = Color(0xFFF1EFE8)
+internal val ColorNaissance = Color(0xFF185FA5)
+internal val ColorNaissanceBg = Color(0xFFE6F1FB)
+internal val ColorFille = Color(0xFFD4537E)
+internal val ColorFilleBg = Color(0xFFFBEAF0)
+internal val ColorMariage = Color(0xFF1D9E75)
+internal val ColorMariageBg = Color(0xFFE1F5EE)
+internal val ColorDeces = Color(0xFF5F5E5A)
+internal val ColorDecesBg = Color(0xFFF1EFE8)
 private val ColorGrid = Color(0x1A888888)
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
@@ -100,9 +102,13 @@ fun DashBoardScreen(
     DashBoardScreenContent(
         uiState = uiState,
         onSelectedPeriodChange = viewModel::onSelectedPeriodChange,
-        onReportClick = viewModel::onReportClick
+        onReportClick = viewModel::onReportClick,
+        onActualiserCertificats = viewModel::actualiserCertificats
     )
 }
+
+/** Hauteur de la ligne « Derniers enregistrements » / « Rapports ». */
+private val HauteurDerniersEnregistrements = 420.dp
 
 // ─── Content ──────────────────────────────────────────────────────────────────
 
@@ -110,12 +116,23 @@ fun DashBoardScreen(
 private fun DashBoardScreenContent(
     uiState: DashBoardUisState,
     onSelectedPeriodChange: (PeriodFilter) -> Unit = {},
-    onReportClick: (String) -> Unit = {}
+    onReportClick: (String) -> Unit = {},
+    onActualiserCertificats: () -> Unit = {}
 ) {
     Scaffold { innerPadding ->
 
 
         when {
+            // L'établissement de santé produit des certificats, pas des actes : tableau de bord dédié
+            uiState.userRole == Role.ETABLISSEMENT -> {
+                TableauDeBordEtablissement(
+                    uiState = uiState,
+                    onSelectedPeriodChange = onSelectedPeriodChange,
+                    onActualiser = onActualiserCertificats,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+
             uiState.isLoading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -135,10 +152,9 @@ private fun DashBoardScreenContent(
 
             else -> {
 
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(innerPadding)
-//                            .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ColonneDefilante(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    modifierContenu = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     Row(
@@ -168,7 +184,9 @@ private fun DashBoardScreenContent(
                         )
                         SectionLabel(text = "Rapports", modifier = Modifier.weight(1f))
                     }
-                    Row {
+                    // Hauteur fixe : le tableau (liste paresseuse) ne peut pas mesurer une hauteur infinie
+                    // dans la colonne défilante ; il défile lui-même à l'intérieur.
+                    Row(Modifier.height(HauteurDerniersEnregistrements)) {
                         SectionLastRecord(
                             uiState,
                             modifier = Modifier.fillMaxWidth().weight(1f)
@@ -194,7 +212,7 @@ private fun DashBoardScreenContent(
 // ─── Section label ────────────────────────────────────────────────────────────
 
 @Composable
-private fun SectionLabel(
+internal fun SectionLabel(
     modifier: Modifier = Modifier,
     text: String,
     action: @Composable () -> Unit? = {},
@@ -214,7 +232,7 @@ private fun SectionLabel(
 // ─── Filter Segmented Buttons ─────────────────────────────────────────────
 
 @Composable
-private fun FilterSegmentedButton(
+internal fun FilterSegmentedButton(
     uiState: DashBoardUisState,
     onSelectedPeriodChange: (PeriodFilter) -> Unit
 ) {
@@ -313,7 +331,7 @@ private fun SectionKPIcard(uiState: DashBoardUisState) {
 }
 
 @Composable
-private fun StatCard(data: StatCardData, modifier: Modifier = Modifier) {
+internal fun StatCard(data: StatCardData, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
@@ -431,7 +449,7 @@ private fun ChartsRow(uiState: DashBoardUisState) {
 }
 
 @Composable
-private fun ChartCard(
+internal fun ChartCard(
     modifier: Modifier = Modifier, title: String, content: @Composable () -> Unit
 ) {
     Card(
@@ -456,10 +474,10 @@ private fun ChartCard(
 
 // ─── Donut Chart — 100% Canvas Compose, sans API native ──────────────────────
 
-private data class DonutSlice(val label: String, val value: Float, val color: Color)
+internal data class DonutSlice(val label: String, val value: Float, val color: Color)
 
 @Composable
-private fun DonutChart(
+internal fun DonutChart(
     slices: List<DonutSlice>,
     total: Int,
     centerLabel: String,

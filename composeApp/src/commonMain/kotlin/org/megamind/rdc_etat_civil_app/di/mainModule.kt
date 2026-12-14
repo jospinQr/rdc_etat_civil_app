@@ -49,6 +49,7 @@ import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetAllE
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.entite.GetEntiteByIdFromLocal
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.province.GetProvinceByIdUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.territoire.province.GetAllProvincesAndInsertIntoLocal
+import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindCertificatsStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindCommuneStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindEntiteStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindGlobalStatUseCase
@@ -92,6 +93,7 @@ val mainModule = module {
     single { FindProvinceStatUseCase(get()) }
     single { FindEntiteStatUseCase(get()) }
     single { FindCommuneStatUseCase(get()) }
+    single { FindCertificatsStatUseCase(get()) }
     single { GetAllProvincesAndInsertIntoLocal(get()) }
     single { GetProvinceByIdUseCase(get()) }
     single { GetAllEntiteAndInsertLocallyUseCase(get()) }
@@ -119,7 +121,7 @@ val mainModule = module {
     viewModel { AuthViewModel(get(), get(), get(), get(), get()) }
     viewModel { MainViewModel(get(), get(), get(), get(), get()) }
     viewModel {
-        DashBoardViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+        DashBoardViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     viewModel { NaissanceViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
