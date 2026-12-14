@@ -31,4 +31,11 @@ class EtablissementSanteRepositoryImpl(
             }
         }
     }
+
+    // L'API renvoie la commune sous forme d'objet : l'identifiant connu sert de valeur de repli.
+    override suspend fun listerParCommune(communeId: Long): Result<List<EtablissementSante>> =
+        when (val result = service.listerParCommune(communeId)) {
+            is Result.Error -> Result.Error(result.e)
+            is Result.Success -> Result.Success(result.data.map { it.toDomain(communeIdFallback = communeId) })
+        }
 }

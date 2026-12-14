@@ -3,9 +3,11 @@ package org.megamind.rdc_etat_civil_app.ui.screen.main
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.painter.Painter
@@ -39,6 +41,7 @@ fun NavIcone.painter(): Painter = when (this) {
 enum class SectionMenu(val titre: String?) {
     PRINCIPAL(null),
     ETAT_CIVIL("État civil"),
+    ADMINISTRATION("Administration"),
     SYSTEME("Système"),
 }
 
@@ -95,6 +98,15 @@ val navBarItems = listOf(
         route = Destination.DECES.name,
         section = SectionMenu.ETAT_CIVIL,
         roles = rolesActesCommune,
+    ),
+    // Gestion des comptes : `/utilisateurs/**` est réservé à l'ADMIN (SecurityConfig, UtilisateurService).
+    NavBarItem(
+        label = "Utilisateurs",
+        iconeInactive = NavIcone.Vecteur(Icons.Outlined.ManageAccounts),
+        iconeActive = NavIcone.Vecteur(Icons.Filled.ManageAccounts),
+        route = Destination.UTILISATEURS.name,
+        section = SectionMenu.ADMINISTRATION,
+        roles = setOf(Role.ADMIN),
     ),
     NavBarItem(
         label = "Paramètres",

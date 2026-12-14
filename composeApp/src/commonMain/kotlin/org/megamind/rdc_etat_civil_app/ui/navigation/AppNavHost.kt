@@ -22,6 +22,7 @@ import org.megamind.rdc_etat_civil_app.ui.screen.deces.DecesScreen
 import org.megamind.rdc_etat_civil_app.ui.screen.mariage.MariageScreen
 import org.megamind.rdc_etat_civil_app.ui.screen.naissance.NaissanceScreen
 import org.megamind.rdc_etat_civil_app.ui.screen.settings.SettingsScreen
+import org.megamind.rdc_etat_civil_app.ui.screen.utilisateur.UtilisateursScreen
 
 private const val TRANSITION_DURATION = 400
 
@@ -90,6 +91,10 @@ fun AppNavHost(
 
         composable(route = Destination.DECES.name) {
             DecesScreen(windowSizeClass = windowSizeClass)
+        }
+
+        composable(route = Destination.UTILISATEURS.name) {
+            UtilisateursScreen(windowSizeClass = windowSizeClass)
         }
 
         composable(route = Destination.SETTINGS.name) {

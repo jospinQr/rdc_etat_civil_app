@@ -26,10 +26,23 @@ class NavBarItemTest {
     }
 
     @Test
-    fun `les autres roles voient tous les menus`() {
-        (Role.entries - Role.ETABLISSEMENT).forEach { role ->
-            assertEquals(navBarItems.map { it.route }, routesPour(role), "rôle $role")
+    fun `les autres roles voient tous les menus sauf la gestion des comptes`() {
+        (Role.entries - Role.ETABLISSEMENT - Role.ADMIN).forEach { role ->
+            assertEquals(
+                navBarItems.map { it.route } - Destination.UTILISATEURS.name,
+                routesPour(role),
+                "rôle $role",
+            )
         }
+    }
+
+    @Test
+    fun `seul l'administrateur accede a la gestion des comptes`() {
+        assertTrue(routeAutorisee(Destination.UTILISATEURS.name, Role.ADMIN))
+        (Role.entries - Role.ADMIN).forEach { role ->
+            assertFalse(routeAutorisee(Destination.UTILISATEURS.name, role), "rôle $role")
+        }
+        assertFalse(Destination.UTILISATEURS.name in routesPour(null))
     }
 
     @Test

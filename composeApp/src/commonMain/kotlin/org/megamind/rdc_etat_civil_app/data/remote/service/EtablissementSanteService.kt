@@ -12,4 +12,9 @@ class EtablissementSanteService(private val httpClient: HttpClient) {
             httpClient.get("etablissements-sante/$id")
         }
     }
+
+    suspend fun listerParCommune(communeId: Long): Result<List<EtablissementSanteResponse>> =
+        safeApiCall<List<EtablissementSanteResponse>> {
+            httpClient.get("etablissements-sante/commune/$communeId")
+        }
 }

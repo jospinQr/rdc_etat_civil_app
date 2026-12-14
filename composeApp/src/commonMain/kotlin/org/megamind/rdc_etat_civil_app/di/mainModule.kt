@@ -11,6 +11,7 @@ import org.megamind.rdc_etat_civil_app.data.remote.service.ExcelReportService
 import org.megamind.rdc_etat_civil_app.data.remote.service.PersonneService
 import org.megamind.rdc_etat_civil_app.data.remote.service.StatService
 import org.megamind.rdc_etat_civil_app.data.remote.service.TerritoireService
+import org.megamind.rdc_etat_civil_app.data.remote.service.UtilisateurService
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.AuthRepositoryImp
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.CertificatNaissanceRepositoryImpl
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.DataStoreRepositoryImp
@@ -19,6 +20,7 @@ import org.megamind.rdc_etat_civil_app.data.repositoryImp.ExcelReportRepositoryI
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.PersonneRepositoryImpl
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.TerritoireRepositoryImpl
 import org.megamind.rdc_etat_civil_app.data.repositoryImp.StatRespositoryImp
+import org.megamind.rdc_etat_civil_app.data.repositoryImp.UtilisateurRepositoryImpl
 import org.megamind.rdc_etat_civil_app.domain.repository.AuthRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.CertificatNaissanceRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.DataStoreRepository
@@ -27,6 +29,7 @@ import org.megamind.rdc_etat_civil_app.domain.repository.ExcelReportRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.PersonneRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.TerritoireRepository
 import org.megamind.rdc_etat_civil_app.domain.repository.StatRepository
+import org.megamind.rdc_etat_civil_app.domain.repository.UtilisateurRepository
 import org.megamind.rdc_etat_civil_app.domain.use_case.GetCurrentUserInfoUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.LoginUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.certificat.CreateCertificatUseCase
@@ -55,10 +58,18 @@ import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindEntiteStatUseCas
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindGlobalStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.FindProvinceStatUseCase
 import org.megamind.rdc_etat_civil_app.domain.use_case.stat.GetLastRecordsUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.utilisateur.ChangerStatutCompteUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.utilisateur.ChargerReferentielTerritorialUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.utilisateur.CreerCompteUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.utilisateur.ListerComptesUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.utilisateur.ListerEtablissementsParCommuneUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.utilisateur.ModifierCompteUseCase
+import org.megamind.rdc_etat_civil_app.domain.use_case.utilisateur.ReinitialiserMotDePasseUseCase
 import org.megamind.rdc_etat_civil_app.ui.screen.auth.AuthViewModel
 import org.megamind.rdc_etat_civil_app.ui.screen.dashBoard.DashBoardViewModel
 import org.megamind.rdc_etat_civil_app.ui.screen.main.MainViewModel
 import org.megamind.rdc_etat_civil_app.ui.screen.naissance.NaissanceViewModel
+import org.megamind.rdc_etat_civil_app.ui.screen.utilisateur.UtilisateursViewModel
 import org.megamind.rdc_etat_civil_app.utilis.AppDataStore
 
 
@@ -72,6 +83,7 @@ val mainModule = module {
     single { CertificatNaissanceService(get()) }
     single { EtablissementSanteService(get()) }
     single { PersonneService(get()) }
+    single { UtilisateurService(get()) }
 
 
     //Repo
@@ -84,6 +96,7 @@ val mainModule = module {
     single<CertificatNaissanceRepository> { CertificatNaissanceRepositoryImpl(get()) }
     single<EtablissementSanteRepository> { EtablissementSanteRepositoryImpl(get(), get()) }
     single<PersonneRepository> { PersonneRepositoryImpl(get()) }
+    single<UtilisateurRepository> { UtilisateurRepositoryImpl(get()) }
 
 
     //useCases
@@ -116,6 +129,13 @@ val mainModule = module {
     single { DownloadCertificatPdfUseCase(get()) }
     single { GetEtablissementSanteByIdUseCase(get()) }
     single { RechercherParentUseCase(get()) }
+    single { ListerComptesUseCase(get()) }
+    single { CreerCompteUseCase(get()) }
+    single { ModifierCompteUseCase(get()) }
+    single { ReinitialiserMotDePasseUseCase(get()) }
+    single { ChangerStatutCompteUseCase(get()) }
+    single { ChargerReferentielTerritorialUseCase(get()) }
+    single { ListerEtablissementsParCommuneUseCase(get()) }
 
     //viewModels
     viewModel { AuthViewModel(get(), get(), get(), get(), get()) }
@@ -123,6 +143,7 @@ val mainModule = module {
     viewModel {
         DashBoardViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
+    viewModel { UtilisateursViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { NaissanceViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
     //dataStore

@@ -14,6 +14,8 @@ enum class Destination(route: String) {
 
     DECES("deces"),
 
+    UTILISATEURS("utilisateurs"),
+
     SETTINGS("settings"),
 
     ABOUT("about")
