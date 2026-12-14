@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -64,8 +66,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -244,6 +249,7 @@ fun NaissanceScreenContent(
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             val compact = maxWidth < 720.dp
+            val disposition = DispositionTableau.pour(maxWidth)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { EnTeteNaissances(uiState) }
@@ -265,6 +271,7 @@ fun NaissanceScreenContent(
                     uiState = uiState,
                     actions = actions,
                     compact = compact,
+                    disposition = disposition,
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
             }
@@ -373,23 +380,82 @@ private fun CertificatNaissance.lieuNaissance(): String =
 private fun Personne.dateEtHeure(): String =
     dateNaissance.affichage() + (heureNaissance?.let { " à ${it.hour}h${it.minute.toString().padStart(2, '0')}" } ?: "")
 
+/**
+ * Colonnes du tableau selon la largeur disponible :
+ * - LARGE (bureau, tablette en paysage) : toutes les colonnes ;
+ * - MOYENNE (tablette en portrait) : l'essentiel, dont la mère ;
+ * - ETROITE (téléphone, fenêtre réduite) : l'enfant sur deux lignes, avec son sexe et sa mère.
+ */
+internal enum class DispositionTableau(val hauteurLigne: Dp) {
+    ETROITE(68.dp),
+    MOYENNE(56.dp),
+    LARGE(56.dp);
+
+    companion object {
+        fun pour(largeur: Dp): DispositionTableau = when {
+            largeur < 640.dp -> ETROITE
+            largeur < 960.dp -> MOYENNE
+            else -> LARGE
+        }
+    }
+}
+
+/** « Fille, née de KAVIRA MASIKA Esther » : deuxième ligne de l'enfant en disposition étroite. */
+private fun CertificatNaissance.resumeFiliation(): String {
+    val fille = enfant.sexe == Sexe.FEMININ
+    val sexe = if (fille) "Fille" else "Garçon"
+    return mere?.let { "$sexe, ${if (fille) "née" else "né"} de ${it.nomComplet()}" } ?: sexe
+}
+
+@Composable
+private fun CelluleEnfant(certificat: CertificatNaissance) {
+    Column {
+        Text(
+            certificat.enfant.nomComplet(),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            certificat.resumeFiliation(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 @Composable
 private fun TableauCertificats(
     uiState: NaissanceUiState,
     actions: NaissanceActions,
     compact: Boolean,
+    disposition: DispositionTableau,
     modifier: Modifier = Modifier,
 ) {
     val tableau = uiState.tableau
     val rangs = tableau.elements.withIndex().associate { (i, c) -> c.id to tableau.premierRang + i }
 
     val colonnes = buildList<ColonneTableau<CertificatNaissance>> {
-        add(colonneTexte("N°", LargeurColonne.Fixe(56.dp)) { "${rangs[it.id] ?: ""}" })
-        add(colonneTexte("Enfant", LargeurColonne.Proportionnelle(2.2f, 160.dp), gras = true) { it.enfant.nomComplet() })
-        add(colonneTexte("Sexe", LargeurColonne.Fixe(64.dp)) { if (it.enfant.sexe == Sexe.FEMININ) "F" else "M" })
-        add(colonneTexte("Né(e) le", LargeurColonne.Proportionnelle(1.3f, 120.dp)) { it.enfant.dateEtHeure() })
-        if (!compact) {
+        if (disposition == DispositionTableau.ETROITE) {
+            // Sans numéro de ligne : toute la largeur va au nom de l'enfant
+            add(ColonneTableau("Enfant", LargeurColonne.Proportionnelle(1f, 150.dp)) { CelluleEnfant(it) })
+            add(colonneTexte("Né(e) le", LargeurColonne.Fixe(100.dp)) { it.enfant.dateNaissance.affichage() })
+        } else {
+            add(colonneTexte("N°", LargeurColonne.Fixe(52.dp)) { "${rangs[it.id] ?: ""}" })
+            add(colonneTexte("Enfant", LargeurColonne.Proportionnelle(2.2f, 160.dp), gras = true) { it.enfant.nomComplet() })
+            add(colonneTexte("Sexe", LargeurColonne.Fixe(64.dp)) { if (it.enfant.sexe == Sexe.FEMININ) "F" else "M" })
+            // L'heure n'est affichée qu'en grande largeur ; elle reste dans la fiche du certificat
+            if (disposition == DispositionTableau.LARGE) {
+                add(colonneTexte("Né(e) le", LargeurColonne.Proportionnelle(1.3f, 130.dp)) { it.enfant.dateEtHeure() })
+            } else {
+                add(colonneTexte("Né(e) le", LargeurColonne.Fixe(108.dp)) { it.enfant.dateNaissance.affichage() })
+            }
             add(colonneTexte("Mère", LargeurColonne.Proportionnelle(2f, 140.dp)) { it.mere?.nomComplet() ?: "—" })
+        }
+        if (disposition == DispositionTableau.LARGE) {
             add(colonneTexte("Lieu de naissance", LargeurColonne.Proportionnelle(1.6f, 140.dp)) { it.lieuNaissance() })
             add(colonneTexte("Délivré le", LargeurColonne.Proportionnelle(1f, 100.dp)) { it.dateDelivrance.affichage() })
         }
@@ -417,6 +483,7 @@ private fun TableauCertificats(
         onLigneClick = actions.onOuvrirDetail,
         estSelectionnee = { it.id == uiState.selectedCertificat?.id },
         chargement = uiState.isTableauLoading,
+        hauteurLigne = disposition.hauteurLigne,
         etatVide = {
             if (uiState.tableauErreur != null) {
                 EtatVide(
@@ -715,7 +782,12 @@ private fun IndicateurEtapes(etapeCourante: EtapeNaissance, onAllerEtape: (Etape
                     val courante = etape == etapeCourante
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable(enabled = franchie) { onAllerEtape(etape) }
+                        // Cible de 48 dp de haut : une étape franchie se rouvre d'un appui du doigt
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(enabled = franchie) { onAllerEtape(etape) }
+                            .padding(horizontal = 4.dp)
                     ) {
                         val couleur = when {
                             courante || franchie -> MaterialTheme.colorScheme.primary
@@ -764,6 +836,9 @@ private fun MessageErreur(message: String) {
 
 // ---------------------------------------------------------------------------------- Parents
 
+private val ParentEtat.peutRechercher: Boolean
+    get() = !rechercheEnCours && (rechercheNom.isNotBlank() || recherchePostnom.isNotBlank())
+
 /** Libellés accordés selon le parent. */
 private val RoleParent.libelle get() = if (this == RoleParent.MERE) "la mère" else "le père"
 private val RoleParent.titre get() = if (this == RoleParent.MERE) "Mère" else "Père"
@@ -798,21 +873,27 @@ private fun EtapeParent(
                     AppFormTextField(
                         value = parent.rechercheNom,
                         onValueChange = { onParentChange(parent.copy(rechercheNom = it)) },
-                        label = "Nom"
+                        label = "Nom",
+                        capitalisation = KeyboardCapitalization.Characters,
+                        imeAction = ImeAction.Search,
+                        onImeAction = { if (parent.peutRechercher) onRechercher() }
                     )
                 },
                 second = {
                     AppFormTextField(
                         value = parent.recherchePostnom,
                         onValueChange = { onParentChange(parent.copy(recherchePostnom = it)) },
-                        label = "Postnom"
+                        label = "Postnom",
+                        capitalisation = KeyboardCapitalization.Characters,
+                        imeAction = ImeAction.Search,
+                        onImeAction = { if (parent.peutRechercher) onRechercher() }
                     )
                 }
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onRechercher,
-                    enabled = !parent.rechercheEnCours && (parent.rechercheNom.isNotBlank() || parent.recherchePostnom.isNotBlank())
+                    enabled = parent.peutRechercher
                 ) {
                     if (parent.rechercheEnCours) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -892,11 +973,11 @@ private fun FormulaireParent(
     fun maj(nouveau: ParentFormState) = onParentChange(parent.copy(formulaire = nouveau))
 
     TwoColumnFields(
-        first = { AppFormTextField(f.nom, { maj(f.copy(nom = it)) }, "Nom *", error = errors["${p}Nom"]) },
-        second = { AppFormTextField(f.postnom, { maj(f.copy(postnom = it)) }, "Postnom *", error = errors["${p}Postnom"]) }
+        first = { AppFormTextField(f.nom, { maj(f.copy(nom = it)) }, "Nom *", error = errors["${p}Nom"], capitalisation = KeyboardCapitalization.Characters) },
+        second = { AppFormTextField(f.postnom, { maj(f.copy(postnom = it)) }, "Postnom *", error = errors["${p}Postnom"], capitalisation = KeyboardCapitalization.Characters) }
     )
     TwoColumnFields(
-        first = { AppFormTextField(f.prenom, { maj(f.copy(prenom = it)) }, "Prénom") },
+        first = { AppFormTextField(f.prenom, { maj(f.copy(prenom = it)) }, "Prénom", capitalisation = KeyboardCapitalization.Words) },
         second = {
             AppDatePickerField(
                 value = f.dateNaissance,
@@ -912,8 +993,8 @@ private fun FormulaireParent(
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     TwoColumnFields(
-        first = { AppFormTextField(f.profession, { maj(f.copy(profession = it)) }, "Profession") },
-        second = { AppFormTextField(f.nationalite, { maj(f.copy(nationalite = it)) }, "Nationalité") }
+        first = { AppFormTextField(f.profession, { maj(f.copy(profession = it)) }, "Profession", capitalisation = KeyboardCapitalization.Sentences) },
+        second = { AppFormTextField(f.nationalite, { maj(f.copy(nationalite = it)) }, "Nationalité", capitalisation = KeyboardCapitalization.Words) }
     )
     TwoColumnFields(
         first = {
@@ -976,13 +1057,13 @@ private fun EtapeEnfant(form: NaissanceFormState, onFormChange: (NaissanceFormSt
     val e = form.errors
     FormSectionTitle("Enfant")
     TwoColumnFields(
-        first = { AppFormTextField(form.enfantNom, { onFormChange(form.copy(enfantNom = it)) }, "Nom *", error = e["enfantNom"]) },
+        first = { AppFormTextField(form.enfantNom, { onFormChange(form.copy(enfantNom = it)) }, "Nom *", error = e["enfantNom"], capitalisation = KeyboardCapitalization.Characters) },
         second = {
-            AppFormTextField(form.enfantPostnom, { onFormChange(form.copy(enfantPostnom = it)) }, "Postnom *", error = e["enfantPostnom"])
+            AppFormTextField(form.enfantPostnom, { onFormChange(form.copy(enfantPostnom = it)) }, "Postnom *", error = e["enfantPostnom"], capitalisation = KeyboardCapitalization.Characters)
         }
     )
     TwoColumnFields(
-        first = { AppFormTextField(form.enfantPrenom, { onFormChange(form.copy(enfantPrenom = it)) }, "Prénom") },
+        first = { AppFormTextField(form.enfantPrenom, { onFormChange(form.copy(enfantPrenom = it)) }, "Prénom", capitalisation = KeyboardCapitalization.Words) },
         second = { SexeRadioSelector(sexe = form.enfantSexe, onSexeChange = { onFormChange(form.copy(enfantSexe = it)) }) }
     )
     TwoColumnFields(
@@ -1028,14 +1109,15 @@ private fun EtapeInfosNaissance(uiState: NaissanceUiState, onFormChange: (Naissa
             value = form.lieuNaissanceDomicile,
             onValueChange = { onFormChange(form.copy(lieuNaissanceDomicile = it)) },
             label = "Adresse du domicile *",
+            capitalisation = KeyboardCapitalization.Sentences,
             error = e["lieuNaissanceDomicile"]
         )
     }
 
     FormSectionTitle("Informations médicales")
     TwoColumnFields(
-        first = { AppFormTextField(form.nomMedecin, { onFormChange(form.copy(nomMedecin = it)) }, "Médecin") },
-        second = { AppFormTextField(form.sageFemme, { onFormChange(form.copy(sageFemme = it)) }, "Sage-femme") }
+        first = { AppFormTextField(form.nomMedecin, { onFormChange(form.copy(nomMedecin = it)) }, "Médecin", capitalisation = KeyboardCapitalization.Words) },
+        second = { AppFormTextField(form.sageFemme, { onFormChange(form.copy(sageFemme = it)) }, "Sage-femme", capitalisation = KeyboardCapitalization.Words) }
     )
     TwoColumnFields(
         first = {

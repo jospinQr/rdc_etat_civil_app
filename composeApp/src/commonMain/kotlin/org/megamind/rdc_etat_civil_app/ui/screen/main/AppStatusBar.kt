@@ -3,6 +3,8 @@ package org.megamind.rdc_etat_civil_app.ui.screen.main
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,45 +61,47 @@ fun AppStatusBar(
     }
 
     Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(26.dp),
+        modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.primary.copy(alpha = .09f),
         tonalElevation = 0.dp
     ) {
-        HorizontalDivider(thickness = 0.5.dp)
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Gauche : statut + heure
+        // Sur Android, la barre reste au-dessus de la barre de navigation système
+        Column(Modifier.navigationBarsPadding()) {
+            HorizontalDivider(thickness = 0.5.dp)
             Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(26.dp)
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                StatusDot(color = Color(0xFF639922))
-                StatusText("Connecté")
-                Spacer(Modifier.width(4.dp))
-                Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(11.dp))
-                StatusText(currentTime)
-            }
+                // Gauche : statut + heure
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StatusDot(color = Color(0xFF639922))
+                    StatusText("Connecté")
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(11.dp))
+                    StatusText(currentTime)
+                }
 
-            // Droite : utilisateur + rôle + version
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(11.dp))
-                StatusText(userName)
-                RoleBadge(userRole)
-                territoryBadge?.let { RoleBadge(it) }
+                // Droite : utilisateur + rôle + version
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(11.dp))
+                    StatusText(userName)
+                    RoleBadge(userRole)
+                    territoryBadge?.let { RoleBadge(it) }
 
 
-                VerticalDivider(modifier = Modifier.height(12.dp))
-                StatusText("RDC État Civil — $appVersion")
+                    VerticalDivider(modifier = Modifier.height(12.dp))
+                    StatusText("RDC État Civil — $appVersion")
+                }
             }
         }
     }

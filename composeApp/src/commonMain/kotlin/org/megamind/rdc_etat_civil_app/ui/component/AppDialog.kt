@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -44,6 +46,13 @@ enum class TailleDialogue(val largeurMax: Dp) {
 
 /** Marge minimale autour d'un dialogue sur petit écran. */
 private val MargeEcran = 16.dp
+
+/**
+ * En dessous de ces dimensions de fenêtre, un dialogue LARGE (formulaire) occupe tout l'écran :
+ * tablette en paysage clavier ouvert, téléphone, petite fenêtre de bureau.
+ */
+private val LargeurMinFenetreFormulaire = 600.dp
+private val HauteurMinFenetreFormulaire = 560.dp
 
 /** Part maximale de la hauteur de la fenêtre occupée par un dialogue. */
 private const val HauteurMaxRelative = 0.9f
@@ -81,17 +90,19 @@ fun AppDialog(
         )
     ) {
         BoxWithConstraints {
+            val pleinEcran = taille == TailleDialogue.LARGE &&
+                (maxWidth < LargeurMinFenetreFormulaire || maxHeight < HauteurMinFenetreFormulaire)
             val largeur = min(taille.largeurMax, maxWidth - MargeEcran * 2)
             val hauteurMax = min(maxHeight * HauteurMaxRelative, maxHeight - MargeEcran * 2)
-            val modifierHauteur = if (hauteur != null) {
-                Modifier.height(min(hauteur, hauteurMax))
-            } else {
-                Modifier.heightIn(max = hauteurMax)
+            val modifierTaille = when {
+                pleinEcran -> Modifier.fillMaxSize()
+                hauteur != null -> Modifier.width(largeur).height(min(hauteur, hauteurMax))
+                else -> Modifier.width(largeur).heightIn(max = hauteurMax)
             }
 
             Surface(
-                modifier = modifier.width(largeur).then(modifierHauteur),
-                shape = MaterialTheme.shapes.extraLarge,
+                modifier = modifier.then(modifierTaille),
+                shape = if (pleinEcran) RectangleShape else MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 tonalElevation = 6.dp,
             ) {
@@ -119,7 +130,7 @@ fun AppDialog(
                     HorizontalDivider()
 
                     ColonneDefilante(
-                        modifier = Modifier.weight(1f, fill = hauteur != null),
+                        modifier = Modifier.weight(1f, fill = hauteur != null || pleinEcran),
                         modifierContenu = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         content = contenu

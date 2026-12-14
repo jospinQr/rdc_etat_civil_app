@@ -6,8 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.megamind.rdc_etat_civil_app.domain.model.CertificatsMois
@@ -174,23 +173,38 @@ private fun EnteteEtablissement(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Grille des indicateurs : 5 colonnes sur bureau et tablette en paysage, 3 en portrait, 2 sur téléphone.
+ * Toutes les cartes gardent la même largeur et la même hauteur, la dernière ligne n'est pas étirée.
+ */
 @Composable
 private fun IndicateursEtablissement(stats: StatistiqueCertificats) {
     val indicateurs = indicateursEtablissement(stats)
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        maxItemsInEachRow = 5
-    ) {
-        indicateurs.forEach { (cle, data) ->
-            StatCard(
-                data = data,
-                modifier = Modifier.weight(1f).widthIn(min = 160.dp).testTag(DashBoardEtablissementTags.indicateur(cle))
-            )
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val colonnes = colonnesIndicateurs(maxWidth)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            indicateurs.chunked(colonnes).forEach { ligne ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    ligne.forEach { (cle, data) ->
+                        StatCard(
+                            data = data,
+                            modifier = Modifier.weight(1f).fillMaxHeight().testTag(DashBoardEtablissementTags.indicateur(cle))
+                        )
+                    }
+                    repeat(colonnes - ligne.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
+}
+
+internal fun colonnesIndicateurs(largeur: Dp): Int = when {
+    largeur >= 960.dp -> 5
+    largeur >= 560.dp -> 3
+    else -> 2
 }
 
 /** Indicateurs de la période, avec leur clé de test. */

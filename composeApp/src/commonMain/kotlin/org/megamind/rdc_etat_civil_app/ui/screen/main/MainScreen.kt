@@ -4,6 +4,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -83,7 +88,8 @@ fun MainScreenContent(
 
     val items = remember(uiState.userRole) { navBarItemsPour(uiState.userRole) }
 
-    Scaffold(bottomBar = {
+    // Android (bord à bord) : barres système et encoche d'une tablette en paysage
+    Scaffold(contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout), bottomBar = {
         if (afficherChrome) AppStatusBar(
             userName = uiState.userName ?: "",
             userRole = uiState.userRole?.name ?: "",
@@ -91,7 +97,8 @@ fun MainScreenContent(
         )
     }) { innerPadding ->
 
-        Row(Modifier.fillMaxSize().padding(innerPadding)) {
+        // Marges consommées : les Scaffold des écrans ne les ajoutent pas une seconde fois
+        Row(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
 
             AnimatedVisibility(visible = afficherChrome, enter = fadeIn(), exit = fadeOut()) {
                 PanneauLateral(
